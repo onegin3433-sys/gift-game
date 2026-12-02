@@ -9,5 +9,5 @@ binding = "ASSETS"
 [[d1_databases]]
 binding = "DB"
 database_name = "gift-game"
-database_id = "REPLACE_WITH_NEW_GIFT_GAME_D1_DATABASE_ID"
+database_id = "03d3979a-635a-4dd8-b1ed-a833b356b47a"
 migrations_dir = "worker/migrations"
