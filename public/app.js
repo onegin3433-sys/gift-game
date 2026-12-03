@@ -343,7 +343,7 @@ async function animateWinningGiftCells(){
   player.setAttribute("aria-hidden","true");
   player.style.cssText="position:absolute!important;z-index:20!important;inset:0!important;width:100%!important;height:100%!important;display:block!important;overflow:visible!important;pointer-events:none!important;background:transparent!important;";
   cell.appendChild(player);
-  img.hidden=true;
+  // Keep the static Joker visible underneath; a failed/blank Lottie must never make the gift disappear.
   let settled=false;
   const finish=()=>{
    if(settled)return;
@@ -351,7 +351,7 @@ async function animateWinningGiftCells(){
    const animation=cell._redoVpnAnimation;
    if(animation){try{animation.destroy();}catch{}cell._redoVpnAnimation=null;}
    player.remove();
-   img.hidden=false;
+   // Static Joker stays visible as a fallback.
    cell.classList.remove("dog-win-cell");
    resolve();
   };
