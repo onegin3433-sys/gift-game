@@ -310,7 +310,8 @@ function getRedoTgsPlayer(){
 function stopGiftAnimations(){
  document.querySelectorAll(".reel-cell.redo-animation-active").forEach(cell=>{
   if(cell._redoFallbackTimer){clearTimeout(cell._redoFallbackTimer);cell._redoFallbackTimer=null;}
-  try{cell._redoAnimation?.destroy?.();}catch{}
+  try{cell._redoDestroy?.();}catch{}
+  cell._redoDestroy=null;
   cell._redoAnimation=null;
   cell.querySelector(".redo-animation-layer")?.remove();
   cell.classList.remove("redo-animation-active");
@@ -369,6 +370,7 @@ async function animateWinningGiftCells(grid,winningLines){
     if(cell._redoFallbackTimer){clearTimeout(cell._redoFallbackTimer);cell._redoFallbackTimer=null;}
     try{destroyPlayer?.();}catch{}
     cell._redoAnimation=null;
+    cell._redoDestroy=null;
     layer.remove();
     cell.classList.remove("redo-animation-active");
     if(img)img.hidden=false;
@@ -379,6 +381,7 @@ async function animateWinningGiftCells(grid,winningLines){
     handle=instance.tlottie;
     destroyPlayer=instance.destroy;
     cell._redoAnimation=handle;
+    cell._redoDestroy=destroyPlayer;
     const player=handle;
     if(!player)throw new Error("TGS player instance was not created");
     player.on("load",()=>{
