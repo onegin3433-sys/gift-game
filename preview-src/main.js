@@ -8,20 +8,20 @@ host.style.width = "100%";
 host.style.height = "100%";
 
 try {
-  const player = createTLottiePlayer(host, {
+  const { tlottie, destroy } = createTLottiePlayer(host, {
     src: "/redo-animation.json?v=original-vpn-telegram-tgs",
     loop: true,
     autoplay: true,
     forceRender: true
   });
-  player.tlottie.on("load", () => {
+  tlottie.on("load", () => {
     status.textContent = "ОРИГИНАЛЬНАЯ АНИМАЦИЯ TELEGRAM · VPN";
   });
   player.tlottie.on("error", (error) => {
     console.error("TGS renderer error:", error);
     status.textContent = "ОШИБКА ЗАГРУЗКИ АНИМАЦИИ";
   });
-  window.addEventListener("pagehide", () => player.destroy(), { once: true });
+  window.addEventListener("pagehide", () => destroy(), { once: true });
 } catch (error) {
   console.error("TGS player initialization failed:", error);
   status.textContent = "НЕ УДАЛОСЬ ЗАПУСТИТЬ TGS-ПРОИГРЫВАТЕЛЬ";
