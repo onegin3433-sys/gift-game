@@ -1113,3 +1113,11 @@ body{background:radial-gradient(ellipse at 50% 0%,#211536 0%,#080611 72%)!import
  display:block!important;width:100%!important;height:100%!important;
 }
 
+
+/* Original Telegram Resistance Dog VPN gift animation, shown only on winning Joker cells. */
+.reels .reel-cell.dog-win-cell{position:relative}
+.reels .reel-cell.dog-win-cell .redo-lottie{
+ position:absolute!important;z-index:3;left:7%;top:7%;width:86%!important;height:86%!important;
+ display:block!important;pointer-events:none;overflow:visible!important;background:transparent!important;
+}
+.reels .reel-cell.dog-win-cell .redo-lottie svg{width:100%!important;height:100%!important;display:block!important}
