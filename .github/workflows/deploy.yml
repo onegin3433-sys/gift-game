@@ -39,105 +39,17 @@ jobs:
           set -euo pipefail
           mkdir -p /tmp/redo-stickers
           curl --fail --silent --show-error --get "https://api.telegram.org/bot${BOT_TOKEN}/getStickerSet" --data-urlencode "name=Redo_edwd248UiwssidByGiftChanges" -o /tmp/redo-sticker-set.json
-          count=0
-          while IFS=        run: |
-          set -euo pipefail
-          curl --fail --location --retry 5 --retry-all-errors --retry-delay 2 --connect-timeout 15 --max-time 90 https://cdnjs.cloudflare.com/ajax/libs/bodymovin/5.12.2/lottie.min.js --output public/lottie.min.js
-          test -s public/lottie.min.js
-          grep -q 'lottie' public/lottie.min.js
-          echo "Downloaded local Lottie player: $(wc -c < public/lottie.min.js) bytes"
-          node --input-type=module <<'NODE'
-          import fs from 'node:fs/promises';
-          const gift = 'Resistance Dog';
-          const catalogUrl = 'https://api.changes.tg/models/' + encodeURIComponent(gift);
-          const catalogResponse = await fetch(catalogUrl);
-          if (!catalogResponse.ok) throw new Error('GiftChanges catalog HTTP ' + catalogResponse.status);
-          const catalog = await catalogResponse.json();
-          const models = Array.isArray(catalog) ? catalog : (catalog.models || catalog.items || []);
-          const model = models.find(x => String(x.name || '').toLowerCase() === 'vpn' || String(x.telegramName || '').toLowerCase() === 'vpn');
-          if (!model?.documentId) throw new Error('VPN model/documentId not found. Models: ' + models.map(x => x.name).join(', '));
-          const url = 'https://api.changes.tg/document/' + encodeURIComponent(model.documentId) + '.json';
-          const response = await fetch(url);
-          if (!response.ok) throw new Error('Redo Lottie HTTP ' + response.status + ' for document ' + model.documentId);
-          const data = await response.json();
-          const animation = data?.layers ? data : data?.animation?.layers ? data.animation : null;
-          if (!animation || !Array.isArray(animation.layers) || animation.layers.length === 0 || !animation.v || !Number.isFinite(animation.fr) || !Number.isFinite(animation.ip) || !Number.isFinite(animation.op) || !Number.isFinite(animation.w) || !Number.isFinite(animation.h)) throw new Error('Downloaded Redo file is missing required Lottie metadata');
-          await fs.writeFile('public/redo-animation.json', JSON.stringify(animation));
-          console.log('Validated Redo animation: model=' + model.name + ', layers=' + animation.layers.length + ', bytes=' + (await fs.stat('public/redo-animation.json')).size);
-          NODE
-
-      - name: Validate frontend JavaScript
-        run: node --check public/app.js
-
-      - name: Apply D1 migrations
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: npx wrangler d1 migrations apply gift-game --remote
-
-      - name: Deploy Worker and static app
-        id: deploy
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: |
-          set -euo pipefail
-          npx wrangler deploy 2>&1 | tee deploy.log
-          APP_URL="$(grep -Eo 'https://[a-zA-Z0-9.-]+\.workers\.dev' deploy.log | head -n 1)"
-          if [ -z "$APP_URL" ]; then
-            echo "Could not detect workers.dev URL from Wrangler output"
-            exit 1
-          fi
-          echo "APP_URL=$APP_URL" >> "$GITHUB_ENV"
-          echo "Mini App URL: $APP_URL"
-
-      - name: Configure Worker secrets
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
-          ADMIN_TELEGRAM_ID: ${{ secrets.ADMIN_TELEGRAM_ID }}
-        run: |
-          set -euo pipefail
-          test -n "$BOT_TOKEN" || (echo "Missing GitHub secret BOT_TOKEN"; exit 1)
-          WEBHOOK_SECRET="$(openssl rand -hex 32)"
-          echo "::add-mask::$WEBHOOK_SECRET"
-          printf '%s' "$BOT_TOKEN" | npx wrangler secret put BOT_TOKEN
-          printf '%s' "$WEBHOOK_SECRET" | npx wrangler secret put WEBHOOK_SECRET
-          if [ -n "$ADMIN_TELEGRAM_ID" ]; then
-            printf '%s' "$ADMIN_TELEGRAM_ID" | npx wrangler secret put ADMIN_TELEGRAM_ID
-          fi
-          echo "WEBHOOK_SECRET=$WEBHOOK_SECRET" >> "$GITHUB_ENV"
-
-      - name: Configure Telegram webhook and menu button
-        env:
-          BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
-        run: |
-          set -euo pipefail
-          test -n "$BOT_TOKEN"
-          test -n "$WEBHOOK_SECRET"
-          curl --retry 5 --retry-all-errors --retry-delay 3 --connect-timeout 15 --max-time 45 \
-            --fail --silent --show-error "https://api.telegram.org/bot${BOT_TOKEN}/setWebhook" \
-            -H "Content-Type: application/json" \
-            -d "$(jq -n --arg url "${APP_URL}/telegram/webhook" --arg secret "$WEBHOOK_SECRET" '{url:$url,secret_token:$secret,allowed_updates:["message","pre_checkout_query"]}')" | tee webhook-result.json
-          jq -e '.ok == true' webhook-result.json
-          curl --retry 5 --retry-all-errors --retry-delay 3 --connect-timeout 15 --max-time 45 \
-            --fail --silent --show-error "https://api.telegram.org/bot${BOT_TOKEN}/setChatMenuButton" \
-            -H "Content-Type: application/json" \
-            -d "$(jq -n --arg url "$APP_URL" '{menu_button:{type:"web_app",text:"Play ▶️",web_app:{url:$url}}}')" | tee menu-result.json
-          jq -e '.ok == true' menu-result.json
-          echo "Telegram webhook and Mini App menu button configured."
-\t' read -r index file_id; do
+          jq -r '.result.stickers | to_entries[] | [.key,.value.file_id] | @tsv' /tmp/redo-sticker-set.json > /tmp/redo-sticker-list.tsv
+          while read -r index file_id; do
             printf -v name "redo-%03d.tgs" "$index"
             curl --fail --silent --show-error --get "https://api.telegram.org/bot${BOT_TOKEN}/getFile" --data-urlencode "file_id=${file_id}" -o /tmp/redo-file.json
             file_path="$(jq -er '.result.file_path' /tmp/redo-file.json)"
             curl --fail --location --silent --show-error "https://api.telegram.org/file/bot${BOT_TOKEN}/${file_path}" -o "/tmp/redo-stickers/${name}"
             gzip -t "/tmp/redo-stickers/${name}"
             gzip -dc "/tmp/redo-stickers/${name}" > "/tmp/redo-stickers/${name%.tgs}.json"
-            count=$((count+1))
-          done < <(jq -r '.result.stickers | to_entries[] | [.key,.value.file_id] | @tsv' /tmp/redo-sticker-set.json)
-          echo "Downloaded and decompressed ${count} original TGS stickers."
+          done < /tmp/redo-sticker-list.tsv
           cp /tmp/redo-stickers/*.tgs /tmp/redo-stickers/*.json .
+          echo "Downloaded and decompressed $(find /tmp/redo-stickers -name '*.tgs' | wc -l) original TGS stickers."
       - name: Upload original Redo sticker source files
         uses: actions/upload-artifact@v4
         with:
