@@ -108,6 +108,12 @@ jobs:
           fi
           echo "APP_URL=$APP_URL" >> "$GITHUB_ENV"
           echo "Mini App URL: $APP_URL"
+for asset in /redo-preview.html /redo-animation.json /lottie.min.js; do
+  echo "Checking $asset"
+  curl --fail --silent --show-error --location --retry 8 --retry-all-errors --retry-delay 3 --connect-timeout 15 --max-time 60 "$APP_URL$asset" -o "/tmp/asset-check-$(basename "$asset")"
+  test -s "/tmp/asset-check-$(basename "$asset")"
+  echo "OK $asset bytes=$(wc -c < "/tmp/asset-check-$(basename "$asset")")"
+done
 
       - name: Configure Worker secrets
         env:
