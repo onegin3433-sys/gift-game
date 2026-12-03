@@ -70,11 +70,13 @@ jobs:
           set -euo pipefail
           test -n "$BOT_TOKEN"
           test -n "$WEBHOOK_SECRET"
-          curl --fail --silent --show-error "https://api.telegram.org/bot${BOT_TOKEN}/setWebhook" \
+          curl --retry 5 --retry-all-errors --retry-delay 3 --connect-timeout 15 --max-time 45 \
+            --fail --silent --show-error "https://api.telegram.org/bot${BOT_TOKEN}/setWebhook" \
             -H "Content-Type: application/json" \
             -d "$(jq -n --arg url "${APP_URL}/telegram/webhook" --arg secret "$WEBHOOK_SECRET" '{url:$url,secret_token:$secret,allowed_updates:["message","pre_checkout_query"]}')" | tee webhook-result.json
           jq -e '.ok == true' webhook-result.json
-          curl --fail --silent --show-error "https://api.telegram.org/bot${BOT_TOKEN}/setChatMenuButton" \
+          curl --retry 5 --retry-all-errors --retry-delay 3 --connect-timeout 15 --max-time 45 \
+            --fail --silent --show-error "https://api.telegram.org/bot${BOT_TOKEN}/setChatMenuButton" \
             -H "Content-Type: application/json" \
             -d "$(jq -n --arg url "$APP_URL" '{menu_button:{type:"web_app",text:"Play ▶️",web_app:{url:$url}}}')" | tee menu-result.json
           jq -e '.ok == true' menu-result.json
