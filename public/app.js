@@ -404,15 +404,14 @@ async function animateWinningGiftCells(grid,winningLines){
     animation=player.loadAnimation({container:layer,renderer:"svg",loop:false,autoplay:false,animationData:data,rendererSettings:{preserveAspectRatio:"xMidYMid meet",progressiveLoad:false}});
     cell._redoAnimation=animation;
     jokerDebug("Lottie loadAnimation вернул объект; жду отрисовку");
-    let domLoadedSeen=false;
+    let domLoadedSeen=false,animationStarted=false;
     const eventLog=eventName=>{if(cell._redoAnimation===animation&&!restored)jokerDebug("событие Lottie: "+eventName);};
-    animation.addEventListener("config_ready",()=>eventLog("config_ready"));
-    animation.addEventListener("data_ready",()=>eventLog("data_ready"));
-    animation.addEventListener("loaded_images",()=>eventLog("loaded_images"));
-    animation.addEventListener("DOMLoaded",()=>{domLoadedSeen=true;
-     if(cell._redoAnimation!==animation||restored)return;
+    const startOriginalAnimation=()=>{
+     if(cell._redoAnimation!==animation||restored||animationStarted)return;
      const svg=layer.querySelector("svg");
-     if(!svg){jokerDebug("Lottie DOMLoaded, но SVG не создан");restore();return;}
+     if(!svg){jokerDebug("Lottie готов, но SVG ещё не появился");return;}
+     domLoadedSeen=true;
+     animationStarted=true;
      svg.style.width="100%";
      svg.style.height="100%";
      svg.style.display="block";
@@ -420,12 +419,19 @@ async function animateWinningGiftCells(grid,winningLines){
      if(img)img.hidden=true;
      jokerDebug("SVG создан; запускаю оригинальную анимацию");
      try{animation.goToAndPlay(0,true);}catch(error){console.error("Could not start Resistance Dog timeline:",error);jokerDebug("ошибка запуска: "+(error.message||error));restore();}
-    });
+    };
+    animation.addEventListener("config_ready",()=>eventLog("config_ready"));
+    animation.addEventListener("data_ready",()=>eventLog("data_ready"));
+    animation.addEventListener("loaded_images",()=>eventLog("loaded_images"));
+    animation.addEventListener("DOMLoaded",()=>{domLoadedSeen=true;startOriginalAnimation();});
+    // Lottie may finish building its SVG before the DOMLoaded listener is attached.
+    // Check the already-loaded instance as well as listening for the event.
+    if(animation.isLoaded||layer.querySelector("svg"))startOriginalAnimation();
     window.setTimeout(()=>{
-     if(cell._redoAnimation!==animation||restored||domLoadedSeen)return;
+     if(cell._redoAnimation!==animation||restored||animationStarted)return;
      const svgCount=layer.querySelectorAll("svg").length;
-     jokerDebug("нет DOMLoaded за 1,5 с; SVG в контейнере: "+svgCount+"; isLoaded="+String(animation.isLoaded));
-     console.warn("Lottie DOMLoaded timeout",{svgCount,isLoaded:animation.isLoaded,containerSize:layer.getBoundingClientRect().toJSON()});
+     jokerDebug("ожидание SVG: "+svgCount+"; isLoaded="+String(animation.isLoaded));
+     console.warn("Lottie SVG readiness timeout",{svgCount,isLoaded:animation.isLoaded});
     },1500);
     animation.addEventListener("complete",()=>{jokerDebug("анимация завершилась; возвращаю скин");restore();});
     animation.addEventListener("data_failed",()=>{
