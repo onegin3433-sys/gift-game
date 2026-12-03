@@ -303,24 +303,32 @@ function stopGiftAnimations(){
  });
 }
 async function animateWinningGiftCells(){
- if(!window.lottie||!window.pako)return;
  const imgs=[...document.querySelectorAll(".reel-cell.winning-cell img.joker-symbol-image")];
  if(!imgs.length)return;
+ let player=window.lottie||window.bodymovin;
+ if(!player){
+  try{
+   await new Promise((resolve,reject)=>{
+    const script=document.createElement("script");
+    script.src="https://cdn.jsdelivr.net/npm/lottie-web@5.12.2/build/player/lottie.min.js";
+    script.onload=resolve;script.onerror=reject;document.head.appendChild(script);
+   });
+   player=window.lottie||window.bodymovin;
+  }catch(error){console.warn("Lottie player unavailable:",error);return;}
+ }
+ if(!player?.loadAnimation)return;
  let animationData;
  try{
-  const response=await fetch("/api/gifts/model/resistance-dog/VPN.tgs");
-  if(!response.ok)throw new Error("TGS unavailable");
-  const buffer=await response.arrayBuffer();
-  let jsonText;
-  try{jsonText=new TextDecoder().decode(window.pako.ungzip(new Uint8Array(buffer)));}
-  catch(_){jsonText=new TextDecoder().decode(buffer);}
-  animationData=JSON.parse(jsonText);
+  const response=await fetch("/api/gifts/model/resistance-dog/VPN.json",{cache:"force-cache"});
+  if(!response.ok)throw new Error("Model JSON unavailable: "+response.status);
+  animationData=await response.json();
+  if(!animationData?.layers?.length)throw new Error("Empty Resistance Dog animation");
  }catch(error){console.warn("Resistance Dog animation unavailable:",error);return;}
  imgs.forEach(img=>{
   const host=document.createElement("span");host.className="gift-lottie joker-symbol-image";
   host.setAttribute("aria-label","Resistance Dog VPN");
   img.replaceWith(host);
-  host._lottie=window.lottie.loadAnimation({container:host,renderer:"svg",loop:true,autoplay:true,animationData});
+  host._lottie=player.loadAnimation({container:host,renderer:"svg",loop:true,autoplay:true,animationData,rendererSettings:{preserveAspectRatio:"xMidYMid meet",progressiveLoad:true}});
  });
 }
 function showWinningLines(lines){
