@@ -1328,8 +1328,9 @@ body{background:radial-gradient(ellipse at 50% 0%,#211536 0%,#080611 72%)!import
 
 
 /* Guaranteed visible win animation for Resistance Dog VPN. Keep the actual PNG visible. */
-.reel-cell img.joker-symbol-image.win-dog-animation{
+.reels .reel-cell.winning-cell img.reel-symbol-image.joker-symbol-image.win-dog-animation{
  animation:resistance-dog-win .72s cubic-bezier(.2,.8,.25,1) infinite alternate!important;
+ transform:translateZ(0)!important;
  transform-origin:50% 58%;
  will-change:transform,filter;
 }
