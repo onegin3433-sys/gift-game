@@ -307,6 +307,28 @@ function getRedoTgsPlayer(){
  }
  return redoTgsPlayerPromise;
 }
+
+// Warm up the Telegram TGS renderer before the first winning spin.
+let redoTgsWarmupStarted=false;
+function warmRedoTgsRenderer(){
+ if(redoTgsWarmupStarted)return;
+ redoTgsWarmupStarted=true;
+ fetch("/redo-animation.json?v=redo-original-telegram-tgs-1",{cache:"force-cache"}).catch(()=>{});
+ getRedoTgsPlayer().then(createPlayer=>{
+  const host=document.createElement("span");
+  host.style.cssText="position:fixed;left:-10000px;top:-10000px;width:64px;height:64px;overflow:hidden;visibility:hidden;pointer-events:none;";
+  document.body.appendChild(host);
+  let instance;
+  try{
+   instance=createPlayer(host,{src:"/redo-animation.json?v=redo-original-telegram-tgs-1",loop:false,autoplay:false,forceRender:true});
+   const finish=()=>{try{instance?.destroy?.();}catch{}host.remove();};
+   instance.tlottie?.on("load",finish);
+   instance.tlottie?.on("error",finish);
+   window.setTimeout(finish,5000);
+  }catch{host.remove();}
+ }).catch(()=>{redoTgsWarmupStarted=false;});
+}
+
 function stopGiftAnimations(){
  document.querySelectorAll(".reel-cell.redo-animation-active").forEach(cell=>{
   if(cell._redoFallbackTimer){clearTimeout(cell._redoFallbackTimer);cell._redoFallbackTimer=null;}
@@ -389,7 +411,7 @@ async function animateWinningGiftCells(grid,winningLines){
      started=true;
      const canvas=layer.querySelector("canvas");
      if(!canvas){restore();return;}
-     canvas.style.width="100%";canvas.style.height="100%";canvas.style.display="block";canvas.style.opacity="1";
+     canvas.style.cssText="position:absolute!important;left:50%!important;top:50%!important;width:86%!important;height:86%!important;max-width:86%!important;max-height:86%!important;aspect-ratio:1/1!important;object-fit:contain!important;display:block!important;opacity:1!important;transform:translate(-50%,-50%)!important;";
      if(img)img.hidden=true;
      player.play();
     });
@@ -564,6 +586,7 @@ $("vibration-toggle").addEventListener("click",()=>{
  if(vibrationEnabled)vibrate(18);
 });
 refreshUtilityButtons();
+if("requestIdleCallback" in window)window.requestIdleCallback(warmRedoTgsRenderer,{timeout:1200});else window.setTimeout(warmRedoTgsRenderer,900);
 document.getElementById("language-select").addEventListener("change",event=>setLanguage(event.target.value));
 applyLanguage();
 init();
