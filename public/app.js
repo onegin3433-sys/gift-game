@@ -236,7 +236,7 @@ async function init(){
 }
 function randomSymbol(){return symbols[Math.floor(Math.random()*symbols.length)];}
 function symbolHTML(symbol){
- const key=String(symbol??"").replace(/\\uFE0F/g,"").trim();
+ const key=String(symbol??"").replace(/\uFE0F/g,"").trim();
  if(key==="🃏")return '<img class="reel-symbol-image joker-symbol-image" src="https://api.changes.tg/model/Resistance%20Dog/VPN.png" alt="Resistance Dog VPN">';
  return key;
 }
@@ -359,7 +359,7 @@ async function animateWinningGiftCells(){
    const animation=playerApi.loadAnimation({
     container:player,
     renderer:"svg",
-    loop:true,
+    loop:false,
     autoplay:true,
     animationData,
     rendererSettings:{preserveAspectRatio:"xMidYMid meet",progressiveLoad:false,hideOnTransparent:true}
@@ -371,8 +371,9 @@ async function animateWinningGiftCells(){
     animation.goToAndPlay(0,true);
     console.info("Original Resistance Dog VPN win animation started");
    });
+   animation.addEventListener("complete",finish);
    animation.addEventListener("data_failed",()=>{console.error("Original Resistance Dog VPN animation data failed");finish();});
-   window.setTimeout(finish,5000);
+   window.setTimeout(finish,4500);
   }catch(error){console.error("Original Resistance Dog VPN animation render failed:",error);finish();}
  })));
 }
