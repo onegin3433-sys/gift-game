@@ -3,9 +3,6 @@ import "tlottie/vanilla/style.css";
 
 const host = document.getElementById("player");
 const status = document.getElementById("status");
-host.classList.add("tlottie-player");
-host.style.width = "100%";
-host.style.height = "100%";
 
 try {
   const { tlottie, destroy } = createTLottiePlayer(host, {
