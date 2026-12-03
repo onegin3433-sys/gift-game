@@ -1147,3 +1147,19 @@ body{background:radial-gradient(ellipse at 50% 0%,#211536 0%,#080611 72%)!import
  opacity:1!important;
  visibility:visible!important;
 }
+
+
+/* Original Vapurr TGS canvas overlay override. */
+.reels .reel-cell .vapurr-animation-layer{
+ position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
+ display:block!important;overflow:hidden!important;z-index:5!important;
+ pointer-events:none!important;background:transparent!important;
+}
+.reels .reel-cell.vapurr-animation-active img.vapurr-symbol-image{
+ opacity:0!important;visibility:hidden!important;
+}
+.reels .reel-cell .vapurr-animation-layer canvas{
+ position:absolute!important;left:50%!important;top:50%!important;
+ width:86%!important;height:86%!important;max-width:86%!important;max-height:86%!important;
+ transform:translate(-50%,-50%)!important;object-fit:contain!important;
+}
