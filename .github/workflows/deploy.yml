@@ -20,6 +20,17 @@ jobs:
       - name: Install dependencies
         run: npm install
 
+      - name: Inspect official Redo Telegram sticker pack
+        env:
+          BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
+        run: |
+          set -euo pipefail
+          test -n "$BOT_TOKEN" || (echo "Missing BOT_TOKEN"; exit 1)
+          curl --fail --silent --show-error --get "https://api.telegram.org/bot${BOT_TOKEN}/getStickerSet" --data-urlencode "name=Redo_edwd248UiwssidByGiftChanges" -o /tmp/redo-sticker-set.json
+          jq -e '.ok == true and (.result.stickers | length > 0)' /tmp/redo-sticker-set.json >/dev/null
+          echo "Official Redo sticker set: $(jq -r '.result.name' /tmp/redo-sticker-set.json)"
+          echo "Sticker count: $(jq -r '.result.stickers | length' /tmp/redo-sticker-set.json)"
+          jq -r '.result.stickers | to_entries[] | "sticker=\(.key) format=\(.value.format // "unknown") type=\(.value.type // "unknown") emoji=\(.value.emoji // "") file_id=\(.value.file_id)"' /tmp/redo-sticker-set.json
       - name: Download and validate original Redo animation
         run: |
           set -euo pipefail
