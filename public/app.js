@@ -520,6 +520,8 @@ async function animateWinningVapurrCells(grid,winningLines){
        window.setTimeout(()=>{if(!restored)img.hidden=true;},85);
       });
      });
+     /* Slow Vapurr to 70% so its reveal lasts closer to the Joker animation. */
+     handle.setSpeed(0.7);
      handle.play();
     });
     handle.on("complete",restore);
