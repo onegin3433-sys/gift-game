@@ -327,8 +327,19 @@ async function animateWinningGiftCells(){
  imgs.forEach(img=>{
   const host=document.createElement("span");host.className="gift-lottie joker-symbol-image";
   host.setAttribute("aria-label","Resistance Dog VPN");
+  host.style.background="transparent";
   img.replaceWith(host);
-  host._lottie=player.loadAnimation({container:host,renderer:"svg",loop:true,autoplay:true,animationData,rendererSettings:{preserveAspectRatio:"xMidYMid meet",progressiveLoad:true}});
+  try{
+   const animation=player.loadAnimation({container:host,renderer:"canvas",loop:true,autoplay:true,animationData,rendererSettings:{clearCanvas:true,progressiveLoad:true}});
+   host._lottie=animation;
+   animation.addEventListener("DOMLoaded",()=>{host.dataset.ready="1";});
+   animation.addEventListener("data_failed",()=>{
+    if(host.isConnected){animation.destroy();const fallback=document.createElement("img");fallback.className="reel-symbol-image joker-symbol-image";fallback.src="/api/gifts/model/resistance-dog/VPN.png?v=20261203";fallback.alt="Resistance Dog VPN";host.replaceWith(fallback);}
+   });
+  }catch(error){
+   console.warn("Resistance Dog renderer failed:",error);
+   const fallback=document.createElement("img");fallback.className="reel-symbol-image joker-symbol-image";fallback.src="/api/gifts/model/resistance-dog/VPN.png?v=20261203";fallback.alt="Resistance Dog VPN";host.replaceWith(fallback);
+  }
  });
 }
 function showWinningLines(lines){
