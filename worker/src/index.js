@@ -14,7 +14,8 @@ const PRODUCTS={spins_100:{stars:50,spins:100,title:"100 спинов"},spins_20
 const json=(d,s=200)=>new Response(JSON.stringify(d),{status:s,headers:{"Content-Type":"application/json","Cache-Control":"no-store"}});
 const now=()=>Math.floor(Date.now()/1000);
 // Normal Joker frequency restored; Vapurr (former Seven) is moderately boosted.
-const SYMBOL_WEIGHTS=[9,9,9,8,8,12,5,40];
+// Temporary Vapurr test boost: 60% of all reel symbols.
+const SYMBOL_WEIGHTS=[6,5,5,5,5,12,2,60];
 function randomSymbol(){let n=crypto.getRandomValues(new Uint32Array(1))[0]/0x100000000*100;for(let i=0;i<SYMBOLS.length;i++){n-=SYMBOL_WEIGHTS[i];if(n<0)return SYMBOLS[i]}return SYMBOLS[0]}
 async function hmac(key,data){const k=await crypto.subtle.importKey("raw",new TextEncoder().encode(key),{name:"HMAC",hash:"SHA-256"},false,["sign"]);return new Uint8Array(await crypto.subtle.sign("HMAC",k,new TextEncoder().encode(data)))}
 const hex=b=>Array.from(b,x=>x.toString(16).padStart(2,"0")).join("");
