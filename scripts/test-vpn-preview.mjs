@@ -58,8 +58,13 @@ try {
   if (!statusText.includes("ОРИГИНАЛЬНАЯ АНИМАЦИЯ TELEGRAM")) {
     throw new Error("Telegram TGS renderer reported: " + statusText);
   }
-  await page.waitForTimeout(1200);
+  await page.waitForFunction(() => (window.__vpnTgsFrame || 0) > 10, null, { timeout: 15000 });
+  await page.waitForTimeout(500);
+  const canvas = page.locator("#player canvas");
+  const box = await canvas.boundingBox();
+  if (!box || box.width < 100 || box.height < 100) throw new Error("TGS canvas has invalid dimensions: " + JSON.stringify(box));
   await page.screenshot({ path: "vpn-preview-smoke.png" });
+  console.log("TGS_RENDERED_FRAME:", await page.evaluate(() => window.__vpnTgsFrame), "CANVAS:", JSON.stringify(box));
   console.log("TGS_PREVIEW_OK: original Telegram animation loaded and canvas is present.");
 } catch (error) {
   console.error("TGS_PREVIEW_FAILED:", error);
