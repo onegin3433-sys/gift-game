@@ -1,45 +1,20 @@
 <!doctype html>
-<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#101326"><title>Redo VPN — animation test</title>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#080808">
+<title>Original Redo VPN — Telegram TGS</title>
 <style>
-*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 35%,#33204c,#101326 70%);color:#fff;font:15px system-ui,sans-serif;display:flex;align-items:center;justify-content:center;padding:20px}
-main{width:min(100%,440px);text-align:center}.frame{width:min(88vw,360px);height:min(88vw,360px);margin:18px auto;border:2px solid #43e9ff;border-radius:22px;background:#0d1020;box-shadow:0 0 30px #26dfff55;overflow:hidden;position:relative}
-#animation{position:absolute;inset:0;width:100%;height:100%;display:block}#animation svg{width:100%!important;height:100%!important;display:block!important}
-h1{font-size:20px;letter-spacing:1px}#status{white-space:pre-wrap;overflow-wrap:anywhere;background:#080d1dcc;border:1px solid #4e5878;border-radius:12px;padding:12px;text-align:left;font-size:12px;line-height:1.5;min-height:70px}
-button{border:0;border-radius:12px;padding:12px 22px;background:linear-gradient(90deg,#35e9f4,#df39dc);font-weight:900;font-size:15px}
-</style></head><body><main><h1>ORIGINAL REDO VPN — TEST</h1><p>Изолированное воспроизведение исходной анимации</p><div class="frame"><div id="animation"></div></div><div id="status">Загружаю Lottie…</div><p><button id="restart" type="button">ПОВТОРИТЬ</button></p></main>
-<script src="/lottie.min.js?v=local-lottie-20261203-8"></script>
-<script>
-(async()=>{
- const status=document.getElementById('status'),host=document.getElementById('animation');
- const report=s=>status.textContent=s;
- try{
-  report('Загружаю оригинальный файл…');
-  const response=await fetch('/redo-animation.json?preview=1',{cache:'no-store'});
-  if(!response.ok)throw new Error('HTTP '+response.status+' при загрузке JSON');
-  const data=await response.json();
-  report('JSON загружен: '+data.w+'×'+data.h+', '+data.layers.length+' слоёв, '+data.fr+' FPS, '+(data.op-data.ip)+' кадров. Создаю SVG…');
-  const player=window.bodymovin||window.lottie;
-  if(!player?.loadAnimation)throw new Error('Lottie player не найден');
-  const anim=player.loadAnimation({container:host,renderer:'canvas',loop:true,autoplay:false,animationData:data,rendererSettings:{preserveAspectRatio:'xMidYMid meet',clearCanvas:true,progressiveLoad:false}});
-  let loaded=false; const events=[];
-  ['config_ready','data_ready','DOMLoaded','data_failed','enterFrame','drawnFrame'].forEach(ev=>anim.addEventListener(ev,()=>{events.push(ev);if(events.length>30)events.shift()}));
-  anim.addEventListener('DOMLoaded',()=>{
-   loaded=true;
-   const canvas=host.querySelector('canvas');
-   if(canvas){canvas.style.cssText='width:100%;height:100%;display:block';}
-   anim.goToAndPlay(0,true);
-   report('DOMLoaded получен. Canvas: '+!!canvas+'; размер: '+(canvas?.width||0)+'×'+(canvas?.height||0)+'. Запущено.');
-  });
-  anim.addEventListener('data_failed',()=>report('ОШИБКА: Lottie data_failed'));
-  anim.addEventListener('complete',()=>report('Цикл завершён'));
-  setTimeout(()=>{
-   const canvas=host.querySelector('canvas');
-   if(anim.isLoaded && !loaded){ anim.goToAndStop(90,true); anim.renderFrame(); }
-   let pixels='нет canvas'; try{const ctx=canvas.getContext('2d');const px=ctx.getImageData(0,0,canvas.width,canvas.height).data;let nonzero=0;for(let i=3;i<px.length;i+=4)if(px[i]>8)nonzero++;pixels='непрозрачных пикселей='+nonzero;}catch(e){pixels='pixel read error: '+e.message;}
-   report('События: '+events.join(', ')+'\\nDOMLoaded='+loaded+'; isLoaded='+anim.isLoaded+'; Canvas='+(!!canvas)+'; '+pixels+'\\nПроверочный кадр: 90/180');
-  },2200);
-  document.getElementById('restart').onclick=()=>{anim.goToAndPlay(0,true);report('Повторный запуск. Canvas='+!!host.querySelector('canvas')+'; events='+events.join(','))};
-  window.redoTestAnimation=anim;
- }catch(error){report('ОШИБКА: '+(error.stack||error.message||error))}
-})();
-</script></body></html>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:#080808;color:#fff;font:16px system-ui,sans-serif;display:grid;place-items:center;padding:24px;text-align:center}main{width:min(100%,520px)}a{color:#43e9ff}
+</style>
+</head>
+<body>
+<main>
+<h2>Запускаю оригинальную Telegram-анимацию Redo VPN…</h2>
+<p>Используется специализированный TGS-проигрыватель.</p>
+<p>Если переход не сработал, <a href="/vpn-preview-assets/">открой тест вручную</a>.</p>
+</main>
+<script>location.replace('/vpn-preview-assets/?v=tgs-renderer-1');</script>
+</body>
+</html>
