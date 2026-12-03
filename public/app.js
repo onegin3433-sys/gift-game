@@ -293,7 +293,10 @@ async function stopReel(strip,column){
  vibrate(14);
 }
 function stopGiftAnimations(){
- document.querySelectorAll(".win-dog-animation").forEach(el=>el.classList.remove("win-dog-animation"));
+ document.querySelectorAll("img.joker-symbol-image").forEach(img=>{
+  if(img._dogWinAnimation){img._dogWinAnimation.cancel();img._dogWinAnimation=null;}
+  img.classList.remove("win-dog-animation");
+ });
  document.querySelectorAll(".gift-lottie").forEach(el=>{
   if(el._lottie){el._lottie.destroy();el._lottie=null;}
   const img=document.createElement("img");
@@ -304,10 +307,17 @@ function stopGiftAnimations(){
  });
 }
 async function animateWinningGiftCells(){
- // Keep the real VPN image in the DOM. Animate it directly so a failed
- // remote Lottie renderer can never replace the dog with an empty black tile.
+ // Animate the visible square artwork with the Web Animations API.
+ // This bypasses legacy CSS animation:none rules that were suppressing keyframes.
  const imgs=[...document.querySelectorAll(".reel-cell.winning-cell img.joker-symbol-image")];
- imgs.forEach(img=>img.classList.add("win-dog-animation"));
+ imgs.forEach(img=>{
+  if(img._dogWinAnimation)img._dogWinAnimation.cancel();
+  img._dogWinAnimation=img.animate([
+   {transform:"translateY(0) scale(.88) rotate(-5deg)",filter:"brightness(1) drop-shadow(0 0 3px #36efff)"},
+   {transform:"translateY(-7%) scale(1.13) rotate(4deg)",filter:"brightness(1.35) drop-shadow(0 0 13px #36efff) drop-shadow(0 0 20px #bd55ff)"},
+   {transform:"translateY(0) scale(1.02) rotate(-2deg)",filter:"brightness(1.12) drop-shadow(0 0 8px #bd55ff)"}
+  ],{duration:720,iterations:Infinity,direction:"alternate",easing:"ease-in-out"});
+ });
 }function showWinningLines(lines){
  stopGiftAnimations();
  document.querySelectorAll(".payline").forEach(line=>line.classList.remove("won","pulse"));
