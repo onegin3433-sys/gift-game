@@ -333,19 +333,31 @@ async function ensureLottiePlayer(){
  if(!api?.loadAnimation)throw new Error("Bodymovin player did not initialize (window.bodymovin/window.lottie missing)");
  return api;
 }
-async function animateWinningGiftCells(){
- const images=[...document.querySelectorAll(".reels .reel-cell.winning-cell img.joker-symbol-image")];
- if(!images.length)return;
+async function animateWinningGiftCells(grid,winningLines){
+ const paylines=[
+  [[0,0],[0,1],[0,2]],[[1,0],[1,1],[1,2]],[[2,0],[2,1],[2,2]],
+  [[0,0],[1,1],[2,2]],[[2,0],[1,1],[0,2]]
+ ];
+ const positions=new Set();
+ for(const line of winningLines||[]){
+  const coords=paylines[Number(line.id)];
+  if(!coords)continue;
+  for(const [row,col] of coords){
+   if(String(grid?.[row]?.[col]??"").replace(/\uFE0F/g,"").trim()==="🃏")positions.add(row+":"+col);
+  }
+ }
+ const cells=[...positions].map(key=>{
+  const [row,col]=key.split(":").map(Number);
+  return $("reel-"+col)?.children[16+row]||null;
+ }).filter(Boolean);
+ if(!cells.length)return;
  let playerApi,animationData;
  try{
   playerApi=await ensureLottiePlayer();
   animationData=await getRedoVpnAnimationData();
  }catch(error){console.error("Original Resistance Dog VPN animation unavailable:",error);return;}
- await Promise.all(images.map(img=>new Promise(resolve=>{
-  const cell=img.closest(".reel-cell");
-  if(!cell){resolve();return;}
-  const previous=cell._redoVpnAnimation;
-  if(previous){try{previous.destroy();}catch{}}
+ await Promise.all(cells.map(cell=>new Promise(resolve=>{
+  if(cell._redoVpnAnimation){try{cell._redoVpnAnimation.destroy();}catch{}}
   cell.classList.add("dog-win-cell");
   cell.style.position="relative";
   const player=document.createElement("span");
@@ -353,7 +365,6 @@ async function animateWinningGiftCells(){
   player.setAttribute("aria-hidden","true");
   player.style.cssText="position:absolute!important;z-index:20!important;inset:0!important;width:100%!important;height:100%!important;display:block!important;overflow:visible!important;pointer-events:none!important;background:transparent!important;";
   cell.appendChild(player);
-  // Keep the static Joker visible underneath; a failed/blank Lottie must never make the gift disappear.
   let settled=false;
   const finish=()=>{
    if(settled)return;
@@ -361,7 +372,6 @@ async function animateWinningGiftCells(){
    const animation=cell._redoVpnAnimation;
    if(animation){try{animation.destroy();}catch{}cell._redoVpnAnimation=null;}
    player.remove();
-   // Static Joker stays visible as a fallback.
    cell.classList.remove("dog-win-cell");
    resolve();
   };
@@ -370,14 +380,14 @@ async function animateWinningGiftCells(){
     container:player,
     renderer:"svg",
     loop:false,
-    autoplay:true,
+    autoplay:false,
     animationData,
     rendererSettings:{preserveAspectRatio:"xMidYMid meet",progressiveLoad:false,hideOnTransparent:true}
    });
    cell._redoVpnAnimation=animation;
    animation.addEventListener("DOMLoaded",()=>{
-    player.querySelector("svg")?.setAttribute("width","100%");
-    player.querySelector("svg")?.setAttribute("height","100%");
+    const svg=player.querySelector("svg");
+    if(svg){svg.setAttribute("width","100%");svg.setAttribute("height","100%");}
     animation.goToAndPlay(0,true);
     console.info("Original Resistance Dog VPN win animation started");
    });
@@ -433,7 +443,7 @@ $("spin").addEventListener("click",async()=>{
   }
   stopSpinSound();
   showWinningLines(data.winningLines);
-  await animateWinningGiftCells();
+  await animateWinningGiftCells(data.grid,data.winningLines);
   spins=data.spins;points=data.points;
   if(data.winningLines?.length){
    if(soundEnabled)winSound();
