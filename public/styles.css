@@ -103,7 +103,6 @@ body{margin:0;background:radial-gradient(ellipse at 50% 0%,#382052,#160e28 48%,#
 .payline.won{stroke:#28f5a0;stroke-width:4;opacity:1;filter:drop-shadow(0 0 4px #24ff9b)}
 .payline.pulse{animation:line-win-pulse .65s ease-in-out infinite alternate}
 @keyframes line-win-pulse{from{stroke-width:3;opacity:.75}to{stroke-width:5;opacity:1}}
-.reel-cell.winning-cell{filter:drop-shadow(0 0 8px #12c982);background:radial-gradient(ellipse,#9affd4aa 0%,transparent 70%);animation:cell-win .55s ease-in-out infinite alternate}
 @keyframes cell-win{from{transform:scale(1)}to{transform:scale(1.12)}}
 
 
@@ -134,7 +133,6 @@ body{margin:0;background:radial-gradient(ellipse at 50% 0%,#382052,#160e28 48%,#
 
 /* Winning symbols get a clear gold-green frame; paylines never glow. */
 .reels .payline.won{stroke:#f4c96f;stroke-width:2;opacity:.62;filter:none}
-.reels .reel-cell.winning-cell{z-index:6;position:relative;border-radius:13px;background:radial-gradient(circle,#b8ffd9 0%,#66e6a5aa 48%,transparent 76%);box-shadow:inset 0 0 0 3px #39e69b,0 0 13px 4px #39e69b99;filter:drop-shadow(0 0 7px #39e69b);transform:scale(1.08);animation:winning-symbol-pulse .7s ease-in-out infinite alternate}
 @keyframes winning-symbol-pulse{from{box-shadow:inset 0 0 0 2px #39e69b,0 0 7px 2px #39e69b66;transform:scale(1.02)}to{box-shadow:inset 0 0 0 3px #baffd8,0 0 16px 5px #39e69bcc;transform:scale(1.1)}}
 
 /* Player leaderboard modal */
@@ -158,8 +156,6 @@ body{margin:0;background:radial-gradient(ellipse at 50% 0%,#382052,#160e28 48%,#
 .nav-item:active{transform:scale(.97);}
 @media(max-width:360px){.bottom-nav{gap:5px;padding-left:8px;padding-right:8px}.nav-item{padding:7px 2px 6px}.nav-item .nav-label{font-size:7px;letter-spacing:0}}
 
-.reel-cell .reel-symbol-image{display:block;width:86%;height:86%;max-width:100%;max-height:100%;object-fit:contain;border-radius:9px;box-shadow:0 2px 7px #38223d55;transform:none}
-
 
 /* Fixed three-window reel redesign: no scrolling strip and no clipped fourth symbol. */
 .reel{height:calc(var(--cell-height)*3);display:block;overflow:hidden;padding:0}
@@ -169,7 +165,6 @@ body{margin:0;background:radial-gradient(ellipse at 50% 0%,#382052,#160e28 48%,#
 .reel-strip.stopping .reel-cell{animation:fixed-cell-stop .42s cubic-bezier(.2,.75,.25,1) both}
 @keyframes fixed-cell-spin{0%{filter:blur(0);transform:translateY(-3px);opacity:.72}50%{filter:blur(1.2px);transform:translateY(3px);opacity:.9}100%{filter:blur(0);transform:translateY(-3px);opacity:.72}}
 @keyframes fixed-cell-stop{0%{opacity:.25;transform:translateY(-10px) scale(.94)}100%{opacity:1;transform:translateY(0) scale(1)}}
-.reel-cell .reel-symbol-image{width:84%;height:84%;object-fit:contain;display:block;border-radius:10px;box-shadow:0 3px 9px #38223d44;transform:none}
 
 
 /* Final cell geometry correction: equal inner padding and no image overflow. */
@@ -177,7 +172,6 @@ body{margin:0;background:radial-gradient(ellipse at 50% 0%,#382052,#160e28 48%,#
 .reels .reel::before,.reels .reel::after{display:none!important;content:none!important}
 .reels .reel-strip{box-sizing:border-box;height:100%;min-height:100%;display:grid;grid-template-rows:repeat(3,minmax(0,1fr));gap:0;overflow:hidden}
 .reels .reel-cell{box-sizing:border-box;width:100%;height:auto;min-height:0;min-width:0;flex:none;padding:8px;display:grid;place-items:center;overflow:hidden;transform:none}
-.reels .reel-cell .reel-symbol-image{box-sizing:border-box;display:block;width:84%;height:auto;max-width:100%;max-height:100%;aspect-ratio:1/1;object-fit:contain;object-position:center;margin:auto;border-radius:9px;transform:none;box-shadow:0 2px 7px #38223d44}
 .reels .reel-strip.spinning .reel-cell{animation:fixed-cell-spin .18s linear infinite}
 .reels .reel-strip.stopping .reel-cell{animation:fixed-cell-stop .42s cubic-bezier(.2,.75,.25,1) both}
 
@@ -188,7 +182,6 @@ body{margin:0;background:radial-gradient(ellipse at 50% 0%,#382052,#160e28 48%,#
 .reels .reel-strip.spinning{animation:reel-spin .34s linear infinite!important}
 .reels .reel-strip.stopping{animation:none!important;transform:translate3d(0,0,0)}
 .reels .reel-cell{box-sizing:border-box;flex:0 0 var(--cell-height)!important;height:var(--cell-height)!important;min-height:var(--cell-height)!important;width:100%;padding:5px 8px;display:grid;place-items:center;overflow:hidden}
-.reels .reel-cell .reel-symbol-image{display:block;width:86%;height:86%;max-width:100%;max-height:100%;aspect-ratio:1/1;object-fit:contain;object-position:center;margin:auto;border-radius:9px;transform:none}
 @keyframes reel-spin{from{transform:translate3d(0,0,0)}to{transform:translate3d(0,-50%,0)}}
 
 
@@ -198,8 +191,6 @@ body{margin:0;background:radial-gradient(ellipse at 50% 0%,#382052,#160e28 48%,#
 .reels .reel-strip.spinning{animation:reel-roll .22s linear infinite!important}
 .reels .reel-strip.stopping{animation:none!important;transform:translate3d(0,0,0)}
 .reels .reel-cell{box-sizing:border-box!important;position:relative!important;flex:0 0 var(--cell-height)!important;width:100%!important;height:var(--cell-height)!important;min-height:var(--cell-height)!important;padding:0 6px!important;margin:0!important;display:grid!important;place-items:center!important;overflow:hidden!important;transform:none!important}
-.reels .reel-cell .reel-symbol-image{box-sizing:border-box!important;display:block!important;width:86%!important;height:86%!important;max-width:100%!important;max-height:100%!important;aspect-ratio:1/1!important;object-fit:contain!important;object-position:center!important;margin:0 auto!important;transform:none!important}
-.reels .reel-cell.winning-cell{transform:none!important;overflow:hidden!important}
 @keyframes reel-roll{from{transform:translate3d(0,0,0)}to{transform:translate3d(0,-50%,0)}}
 
 
@@ -222,39 +213,9 @@ body{margin:0;background:radial-gradient(ellipse at 50% 0%,#382052,#160e28 48%,#
  from{transform:translate3d(0,0,0)}
  to{transform:translate3d(0,-50%,0)}
 }
-.reels .reel-cell.winning-cell{
- z-index:6!important;
- transform:scale(1.07)!important;
- transform-origin:center!important;
- overflow:visible!important;
- background:radial-gradient(circle,#b8ffd9 0%,#66e6a5aa 48%,transparent 76%)!important;
- box-shadow:inset 0 0 0 3px #39e69b,0 0 13px 4px #39e69b99!important;
- filter:drop-shadow(0 0 7px #39e69b)!important;
- animation:winning-symbol-pulse .7s ease-in-out infinite alternate!important;
-}
 @keyframes winning-symbol-pulse{
  from{box-shadow:inset 0 0 0 2px #39e69b,0 0 7px 2px #39e69b66;transform:scale(1.04)}
  to{box-shadow:inset 0 0 0 3px #baffd8,0 0 16px 5px #39e69bcc;transform:scale(1.10)}
-}
-
-
-/* Winner treatment: enlarge the actual symbol/photo, not only its background cell. */
-.reels .reel-cell.winning-cell{
- z-index:8!important;
- background:radial-gradient(circle,#b8ffd9 0%,#66e6a5aa 52%,transparent 78%)!important;
- box-shadow:inset 0 0 0 3px #39e69b,0 0 15px 5px #39e69b99!important;
- animation:winner-cell-glow .65s ease-in-out infinite alternate!important;
-}
-.reels .reel-cell.winning-cell .reel-symbol-image{
- width:96%!important;
- height:96%!important;
- max-width:96%!important;
- max-height:96%!important;
- animation:winning-image-pulse .62s ease-in-out infinite alternate!important;
- filter:drop-shadow(0 0 8px #39e69b)!important;
-}
-.reels .reel-cell.winning-cell:not(:has(.reel-symbol-image)){
- font-size:clamp(42px,12vw,60px)!important;
 }
 @keyframes winner-cell-glow{
  from{box-shadow:inset 0 0 0 2px #39e69b,0 0 8px 2px #39e69b66}
@@ -291,24 +252,9 @@ body{margin:0;background:radial-gradient(ellipse at 50% 0%,#382052,#160e28 48%,#
  from{transform:scale(1)!important}
  to{transform:scale(1.14)!important}
 }
-.reels .reel-cell.winning-cell:not(:has(.reel-symbol-image)){
- animation:winning-emoji-pulse .62s ease-in-out infinite alternate!important;
-}
 @keyframes winning-emoji-pulse{
  from{transform:scale(1.02)!important}
  to{transform:scale(1.14)!important}
-}
-
-
-/* Fix winner pulse: target the three symbols actually visible after the reel stop.
-   Use the independent CSS scale property so legacy transform rules cannot suppress it. */
-.reels .reel-cell.winning-cell{
- scale:1!important;
- animation:winner-cell-scale .62s ease-in-out infinite alternate!important;
-}
-.reels .reel-cell.winning-cell .reel-symbol-image{
- scale:1!important;
- animation:winner-image-scale .62s ease-in-out infinite alternate!important;
 }
 @keyframes winner-cell-scale{
  from{scale:1}
@@ -317,23 +263,6 @@ body{margin:0;background:radial-gradient(ellipse at 50% 0%,#382052,#160e28 48%,#
 @keyframes winner-image-scale{
  from{scale:1}
  to{scale:1.16}
-}
-
-/* Neon winner treatment: pulse the inner wrapper, not the legacy reel-cell transform. */
-.reels .reel-cell.winning-cell{
- z-index:12!important;overflow:visible!important;
- background:radial-gradient(circle,rgba(0,245,255,.28) 0%,rgba(155,70,255,.20) 48%,transparent 78%)!important;
- box-shadow:inset 0 0 0 2px #31f5ff,0 0 9px 2px #31f5ff,0 0 22px 5px rgba(174,62,255,.8)!important;
- filter:drop-shadow(0 0 8px #31f5ff)!important;
- animation:neon-winner-glow .72s ease-in-out infinite alternate!important;
-}
-.reels .reel-cell.winning-cell .symbol-pulse{
- width:100%;height:100%;display:grid;place-items:center;transform-origin:center;
- animation:neon-symbol-breathe .72s ease-in-out infinite alternate!important;
- will-change:transform,filter;
-}
-.reels .reel-cell.winning-cell .reel-symbol-image{
- width:86%!important;height:86%!important;max-width:100%!important;max-height:100%!important;object-fit:contain!important;
 }
 @keyframes neon-symbol-breathe{
  0%{transform:scale(.88);filter:brightness(1) drop-shadow(0 0 3px #31f5ff)}
@@ -350,141 +279,9 @@ body{margin:0;background:radial-gradient(ellipse at 50% 0%,#382052,#160e28 48%,#
  animation:neon-line-pulse .72s ease-in-out infinite alternate!important;
 }
 @keyframes neon-line-pulse{from{opacity:.62;stroke-width:3}to{opacity:1;stroke-width:6}}
-
-/* Lemon portrait: show only the neon circular badge, hide square corners. */
-.reel-cell .lemon-symbol-image{clip-path:circle(49% at 50% 50%);border-radius:50%;object-fit:cover;}
-
-/* Match cherry portrait crop to the clean circular lemon treatment. */
-.reels .reel-cell .cherry-symbol-image{clip-path:circle(49% at 50% 50%)!important;border-radius:50%!important;object-fit:cover!important;}
-
-/* Grape portrait: clip the square underlay and keep the circular neon medallion visible. */
-.reels .reel-cell .grape-symbol-image{clip-path:circle(49% at 50% 50%)!important;border-radius:50%!important;object-fit:cover!important;}
-
-
-/* Keep the original winner pulse for every skin. The grape portrait itself
-   stays at its normal size so its circular edge is never cut off. */
-.reels .reel-cell.winning-cell .symbol-pulse{
- width:100%!important;height:100%!important;display:grid!important;place-items:center!important;
- animation:neon-symbol-breathe .72s ease-in-out infinite alternate!important;
-}
-.reels .reel-cell.winning-cell .grape-symbol-image{
- width:86%!important;height:86%!important;
- max-width:100%!important;max-height:100%!important;
- object-fit:contain!important;object-position:center!important;
- animation:none!important;scale:1!important;transform:none!important;
-}
-
-
-/* Winning portrait skin: keep the existing neon pulse on the wrapper,
-   but force this portrait to remain a true circle while it breathes. */
-.reels .reel-cell.winning-cell .cherry-symbol-image{
- width:86%!important;height:86%!important;
- aspect-ratio:1/1!important;
- object-fit:cover!important;object-position:center!important;
- clip-path:circle(50% at 50% 50%)!important;
- border-radius:50%!important;
- animation:none!important;scale:1!important;transform:none!important;
-}
-
-
-/* Correct crop for the photographic cherry skin on winning cells.
-   Do not disable its pulse: animate the existing symbol-pulse wrapper.
-   Keep the bitmap square and apply the circular mask to the bitmap itself. */
-.reels .reel-cell.winning-cell .cherry-symbol-image{
- display:block!important;
- width:86%!important;height:auto!important;
- aspect-ratio:1/1!important;
- max-width:86%!important;max-height:none!important;
- object-fit:cover!important;object-position:center!important;
- border-radius:50%!important;
- clip-path:circle(50% at 50% 50%)!important;
- -webkit-clip-path:circle(50% at 50% 50%)!important;
- animation:inherit!important;
-}
-.reels .reel-cell.winning-cell .symbol-pulse{
- overflow:visible!important;
-}
-
-
-/* FINAL FIX: the photo is already a circular medallion. Keep its geometry
-   identical to the non-winning state; animate only the parent wrapper.
-   This prevents the old winner-image scale rules from cutting its rim. */
-.reels .reel-cell.winning-cell .symbol-pulse{
- width:100%!important;height:100%!important;
- display:grid!important;place-items:center!important;
- transform-origin:center center!important;
- animation:neon-symbol-breathe .72s ease-in-out infinite alternate!important;
-}
-.reels .reel-cell.winning-cell .cherry-symbol-image{
- display:block!important;
- width:86%!important;height:86%!important;
- min-width:0!important;min-height:0!important;
- max-width:86%!important;max-height:86%!important;
- aspect-ratio:1/1!important;
- object-fit:cover!important;object-position:50% 50%!important;
- margin:0!important;padding:0!important;
- border:0!important;border-radius:50%!important;
- clip-path:circle(50% at 50% 50%)!important;
- -webkit-clip-path:circle(50% at 50% 50%)!important;
- transform:none!important;scale:1!important;
- animation:none!important;
- filter:drop-shadow(0 0 8px #31f5ff)!important;
-}
-
-
-/* Cherry portrait winner: preserve the circular crop and pulse the light,
-   not the wrapper's dimensions. The old scale(1.12) animation was clipped
-   by the reel viewport and made this portrait look cut off. */
-.reels .reel-cell.winning-cell .symbol-pulse:has(.cherry-symbol-image){
- width:100%!important;height:100%!important;
- display:grid!important;place-items:center!important;
- transform:none!important;scale:1!important;
- animation:cherry-winner-light-pulse .72s ease-in-out infinite alternate!important;
- overflow:visible!important;
-}
-.reels .reel-cell.winning-cell .cherry-symbol-image{
- width:86%!important;height:86%!important;
- aspect-ratio:1/1!important;object-fit:cover!important;
- border-radius:50%!important;
- clip-path:circle(50% at 50% 50%)!important;
- -webkit-clip-path:circle(50% at 50% 50%)!important;
- transform:none!important;scale:1!important;animation:none!important;
-}
 @keyframes cherry-winner-light-pulse{
  from{filter:brightness(1) drop-shadow(0 0 4px #31f5ff)}
  to{filter:brightness(1.28) drop-shadow(0 0 13px #31f5ff) drop-shadow(0 0 7px #bd55ff)}
-}
-
-
-/* Unified winner rendering for ALL photo skins (cherry, grape, lemon).
-   Previous per-skin overrides conflicted with legacy scale animations and
-   caused one portrait to clip while another lost its circular shape/pulse. */
-.reels .reel-cell.winning-cell{
- transform:none!important;
- scale:1!important;
- overflow:hidden!important;
- animation:winner-frame-glow-clean .72s ease-in-out infinite alternate!important;
-}
-.reels .reel-cell.winning-cell .symbol-pulse{
- width:100%!important;height:100%!important;
- display:grid!important;place-items:center!important;
- transform:none!important;scale:1!important;
- animation:winner-photo-glow-clean .72s ease-in-out infinite alternate!important;
- overflow:visible!important;
-}
-.reels .reel-cell.winning-cell .reel-symbol-image{
- display:block!important;
- width:86%!important;height:86%!important;
- max-width:86%!important;max-height:86%!important;
- min-width:0!important;min-height:0!important;
- aspect-ratio:1/1!important;
- object-fit:cover!important;object-position:center!important;
- margin:0!important;padding:0!important;border:0!important;
- border-radius:50%!important;
- clip-path:circle(50% at 50% 50%)!important;
- -webkit-clip-path:circle(50% at 50% 50%)!important;
- transform:none!important;scale:1!important;
- animation:none!important;
 }
 @keyframes winner-frame-glow-clean{
  from{box-shadow:inset 0 0 0 2px #31f5ff,0 0 7px 2px #31f5ff66,0 0 12px 3px #bd55ff55}
@@ -601,11 +398,6 @@ body{
 .legend-dot{background:#ff36c7;box-shadow:0 0 9px #ff36c7}
 .reels .payline{stroke:#31f5ff}
 .reels .payline.won{stroke:var(--cyber-lime)!important;filter:drop-shadow(0 0 6px #c6ff4d)!important}
-.reels .reel-cell.winning-cell{
- background:radial-gradient(circle,#c6ff4d33 0%,#31f5ff22 52%,transparent 78%)!important;
- box-shadow:inset 0 0 0 2px #c6ff4d,0 0 12px 3px #c6ff4d77!important;
- filter:drop-shadow(0 0 7px #31f5ff)!important;
-}
 @media(prefers-reduced-motion:no-preference){
  .small-gold,.spin-button,.nav-item{transition:filter .18s,box-shadow .18s,transform .18s}
  .small-gold:active,.spin-button:active{filter:brightness(1.14);transform:translateY(1px)}
@@ -635,11 +427,6 @@ body{
  color:#eafaff!important;
  text-shadow:0 0 8px #31f5ff55!important;
 }
-
-/* Preserve the complete neon circle on the joker portrait asset. */
-.reel-symbol-image.joker-symbol-image{clip-path:none!important;-webkit-clip-path:none!important;border-radius:0!important;object-fit:contain!important;}
-
-.reels .reel-cell .seven-girl-symbol-image{clip-path:circle(49%)!important;-webkit-clip-path:circle(49%)!important;border-radius:50%!important;object-fit:cover!important;}
 
 /* Full-screen IAARAS2 branded startup loader */
 .game-loader{position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;padding:28px;background:radial-gradient(ellipse at 50% 42%,#24103a 0%,#0b0a19 48%,#03040b 100%);opacity:1;visibility:visible;transition:opacity .55s ease,visibility .55s ease}
@@ -741,11 +528,6 @@ body{
 #game-loader .loader-art img{width:100%!important;height:100%!important;object-fit:contain!important}
 #game-loader .loader-caption{width:min(62vw,270px)!important}
 @media(max-width:480px){#game-loader .loader-art{width:min(66vw,245px)!important}#game-loader .loader-caption{width:min(66vw,245px)!important}}
-
-
-/* Final reel symbol treatment: circular artwork only, no square/black image corners. */
-.reels .reel-cell .reel-symbol-image{background:transparent!important;border:0!important;border-radius:50%!important;clip-path:circle(49% at 50% 50%)!important;-webkit-clip-path:circle(49% at 50% 50%)!important;object-fit:cover!important;object-position:center!important;box-shadow:none!important;}
-.reels .reel-cell .joker-symbol-image{border-radius:50%!important;clip-path:circle(49% at 50% 50%)!important;-webkit-clip-path:circle(49% at 50% 50%)!important;object-fit:cover!important;}
 /* Slightly smaller loader art for improved perceived sharpness on phones. */
 #game-loader .loader-art{width:min(58vw,245px)!important;max-width:245px!important;flex:0 0 auto}
 #game-loader .loader-art img{width:100%!important;height:100%!important;object-fit:contain!important}
@@ -938,7 +720,6 @@ body{background:radial-gradient(ellipse at 50% 38%,rgba(91,28,112,.24) 0%,transp
  }
  .reels .reel-strip{height:max-content!important}
  .reels .reel-cell{flex:0 0 var(--cell-height)!important;height:var(--cell-height)!important;min-height:var(--cell-height)!important;padding:2px 3px!important}
- .reels .reel-cell .reel-symbol-image{width:90%!important;height:90%!important}
  .result{flex:0 0 auto;min-height:22px;font-size:8px;padding:0 2px}
  .spin-button{flex:0 0 auto;padding:8px 10px;border-radius:11px}
  .spin-button span{font-size:19px;line-height:1.1}
@@ -1125,10 +906,6 @@ body{background:radial-gradient(ellipse at 50% 38%,rgba(91,28,112,.24) 0%,transp
   width:100%;height:80px;min-height:80px;
  }
 }
-
-
-/* Lemon portrait uses its own transparent neon-ring artwork. Keep the whole ring visible. */
-.reels .reel-cell .lemon-symbol-image{width:86%!important;height:86%!important;max-width:100%!important;max-height:100%!important;aspect-ratio:1/1!important;object-fit:contain!important;object-position:center!important;clip-path:none!important;-webkit-clip-path:none!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;}
 .rules-symbol img[src*="lemon-slot"]{object-fit:contain!important;border-radius:0!important;}
 
 
@@ -1321,54 +1098,15 @@ body{background:radial-gradient(ellipse at 50% 0%,#211536 0%,#080611 72%)!import
 .brand .brand-redo{display:block;width:39px;height:39px;flex:0 0 39px;object-fit:contain;object-position:center}
 .brand>b{display:block;font-size:13px;font-weight:800;line-height:1.15;white-space:nowrap}
 @media(max-width:700px){.brand .brand-redo{width:37px;height:37px;flex-basis:37px}.brand>b{font-size:12px}}
-
-.reel-symbol-image.joker-symbol-image,.gift-lottie.joker-symbol-image{width:100%;height:100%;object-fit:contain;background:#050505!important;border-radius:inherit!important;clip-path:none!important;-webkit-clip-path:none!important;}
-.gift-lottie.joker-symbol-image{display:block;overflow:hidden;}
-.gift-lottie.joker-symbol-image svg{width:100%;height:100%;}
-
-
-/* Guaranteed visible win animation for Resistance Dog VPN. Keep the actual PNG visible. */
-/* Resistance Dog is a square NFT artwork, never crop it into a circle. */
-.reels .reel-cell img.reel-symbol-image.joker-symbol-image{
- width:86%!important;height:86%!important;max-width:86%!important;max-height:86%!important;
- object-fit:contain!important;object-position:center!important;
- border-radius:0!important;clip-path:none!important;-webkit-clip-path:none!important;
-}
-/* This selector intentionally beats the legacy winner rule that sets animation:none. */
-.reels .reel-cell.winning-cell img.reel-symbol-image.joker-symbol-image.win-dog-animation{
- animation:resistance-dog-win .72s cubic-bezier(.2,.8,.25,1) infinite alternate!important;
- transform-origin:50% 58%!important;
- will-change:transform,filter;
-}
 @keyframes resistance-dog-win{
  0%{transform:translateY(0) scale(.88) rotate(-5deg);filter:brightness(1) drop-shadow(0 0 3px #36efff)}
  55%{transform:translateY(-7%) scale(1.13) rotate(4deg);filter:brightness(1.35) drop-shadow(0 0 13px #36efff) drop-shadow(0 0 20px #bd55ff)}
  100%{transform:translateY(0) scale(1.02) rotate(-2deg);filter:brightness(1.12) drop-shadow(0 0 8px #bd55ff)}
 }
-
-
-/* Reliable Resistance Dog win animation: animate the wrapper, not the bitmap.
-   The game has legacy !important rules that intentionally freeze symbol images. */
-.reels .reel-cell.winning-cell.dog-win-cell .symbol-pulse{
- animation:resistance-dog-cell-motion .68s ease-in-out infinite alternate!important;
- transform-origin:50% 58%!important;
- will-change:transform,filter;
-}
 @keyframes resistance-dog-cell-motion{
  0%{transform:translate3d(0,0,0) scale(.88) rotate(-6deg);filter:brightness(1) drop-shadow(0 0 3px #36efff)}
  55%{transform:translate3d(0,-7%,0) scale(1.13) rotate(5deg);filter:brightness(1.42) drop-shadow(0 0 13px #36efff) drop-shadow(0 0 19px #bd55ff)}
  100%{transform:translate3d(0,0,0) scale(1.02) rotate(-3deg);filter:brightness(1.12) drop-shadow(0 0 8px #bd55ff)}
-}
-
-/* Resistance Dog win animation: glow and pulse only (no transform dependency).
-   Legacy reel skins set transform:none!important, so transform-based animation
-   cannot be relied on in Telegram Android WebView. */
-.reels .reel-cell.winning-cell.dog-win-cell .symbol-pulse.dog-win-pulse{
- position:relative!important;
- animation:resistance-dog-glow-pulse .62s ease-in-out infinite alternate!important;
-}
-.reels .reel-cell.winning-cell.dog-win-cell .joker-symbol-image.win-dog-animation{
- animation:resistance-dog-art-glow .62s ease-in-out infinite alternate!important;
 }
 @keyframes resistance-dog-glow-pulse{
  0%{filter:brightness(1) drop-shadow(0 0 2px #36efff);opacity:.88}
@@ -1377,4 +1115,35 @@ body{background:radial-gradient(ellipse at 50% 0%,#211536 0%,#080611 72%)!import
 @keyframes resistance-dog-art-glow{
  0%{filter:brightness(1) drop-shadow(0 0 2px #36efff)}
  100%{filter:brightness(1.55) drop-shadow(0 0 12px #36efff) drop-shadow(0 0 20px #bd55ff)}
+}
+
+/* Clean reel symbol system: emoji defaults + one square Resistance Dog gift. */
+.reels .reel-cell .symbol-pulse{
+ width:100%!important;height:100%!important;display:grid!important;place-items:center!important;
+ transform:none!important;scale:1!important;animation:none!important;overflow:visible!important;
+ font-size:clamp(28px,8vw,42px);line-height:1;
+}
+.reels .reel-cell img.reel-symbol-image{
+ display:block!important;width:86%!important;height:86%!important;max-width:86%!important;max-height:86%!important;
+ aspect-ratio:1/1!important;object-fit:contain!important;object-position:center!important;
+ border:0!important;border-radius:0!important;clip-path:none!important;-webkit-clip-path:none!important;
+ background:#050505!important;box-shadow:none!important;transform:none!important;animation:none!important;
+}
+.reels .reel-cell.winning-cell{
+ z-index:6!important;overflow:visible!important;
+ box-shadow:inset 0 0 0 2px #36efff,0 0 13px 4px #36efff99!important;
+}
+.reels .reel-cell.winning-cell .symbol-pulse{
+ animation:clean-win-pulse .62s ease-in-out infinite alternate!important;
+}
+.reels .reel-cell.winning-cell.dog-win-cell img.reel-symbol-image{
+ animation:clean-dog-win .62s ease-in-out infinite alternate!important;
+}
+@keyframes clean-win-pulse{
+ from{filter:brightness(1) drop-shadow(0 0 2px #36efff)}
+ to{filter:brightness(1.55) drop-shadow(0 0 10px #36efff) drop-shadow(0 0 18px #bd55ff)}
+}
+@keyframes clean-dog-win{
+ from{filter:brightness(1) drop-shadow(0 0 3px #36efff)}
+ to{filter:brightness(1.65) drop-shadow(0 0 12px #36efff) drop-shadow(0 0 22px #bd55ff)}
 }
