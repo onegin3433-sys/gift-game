@@ -302,6 +302,7 @@ function stopGiftAnimations(){
  document.querySelectorAll("img.joker-symbol-image").forEach(img=>{
   if(img._dogWinAnimation){img._dogWinAnimation.cancel();img._dogWinAnimation=null;}
   img.classList.remove("win-dog-animation");
+  img.closest(".reel-cell")?.classList.remove("dog-win-cell");
  });
 }
 let dogLottiePromise=null;
@@ -345,6 +346,10 @@ async function animateWinningGiftCells(){
   if(img._dogWinAnimation)img._dogWinAnimation.cancel();
   // This class is required by the high-specificity Telegram WebView CSS rule.
   // Without it, a legacy animation:none!important rule suppresses the Dog motion.
+  const cell=img.closest(".reel-cell");
+  if(!cell)continue;
+  // Animate the cell's inner wrapper: legacy image rules disable CSS animation.
+  cell.classList.add("dog-win-cell");
   img.classList.add("win-dog-animation");
   // Start visible motion immediately; do not wait for a remote animation asset.
   img._dogWinAnimation=img.animate([

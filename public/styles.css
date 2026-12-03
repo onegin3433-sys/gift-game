@@ -1345,3 +1345,17 @@ body{background:radial-gradient(ellipse at 50% 0%,#211536 0%,#080611 72%)!import
  55%{transform:translateY(-7%) scale(1.13) rotate(4deg);filter:brightness(1.35) drop-shadow(0 0 13px #36efff) drop-shadow(0 0 20px #bd55ff)}
  100%{transform:translateY(0) scale(1.02) rotate(-2deg);filter:brightness(1.12) drop-shadow(0 0 8px #bd55ff)}
 }
+
+
+/* Reliable Resistance Dog win animation: animate the wrapper, not the bitmap.
+   The game has legacy !important rules that intentionally freeze symbol images. */
+.reels .reel-cell.winning-cell.dog-win-cell .symbol-pulse{
+ animation:resistance-dog-cell-motion .68s ease-in-out infinite alternate!important;
+ transform-origin:50% 58%!important;
+ will-change:transform,filter;
+}
+@keyframes resistance-dog-cell-motion{
+ 0%{transform:translate3d(0,0,0) scale(.88) rotate(-6deg);filter:brightness(1) drop-shadow(0 0 3px #36efff)}
+ 55%{transform:translate3d(0,-7%,0) scale(1.13) rotate(5deg);filter:brightness(1.42) drop-shadow(0 0 13px #36efff) drop-shadow(0 0 19px #bd55ff)}
+ 100%{transform:translate3d(0,0,0) scale(1.02) rotate(-3deg);filter:brightness(1.12) drop-shadow(0 0 8px #bd55ff)}
+}
