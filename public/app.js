@@ -289,27 +289,20 @@ let redoAnimationDataPromise=null;
 async function loadRedoAnimationData(){
  if(!redoAnimationDataPromise){
   redoAnimationDataPromise=(async()=>{
-   const urls=[
-    "https://api.changes.tg/model/Resistance%20Dog/VPN.tgs",
-    "https://api.changes.tg/model/Resistance%20Dog/VPN.json"
-   ];
-   let lastError;
-   for(const url of urls){
-    try{
-     const response=await fetch(url,{mode:"cors",cache:"force-cache"});
-     if(!response.ok)throw new Error("Redo animation HTTP "+response.status);
-     const buffer=await response.arrayBuffer();
-     let source;
-     if(buffer.byteLength>2&&new Uint8Array(buffer,0,2)[0]===31&&new Uint8Array(buffer,0,2)[1]===139){
-      if(!("DecompressionStream" in window))throw new Error("Gzip decompression is unavailable");
-      source=await new Response(new Blob([buffer]).stream().pipeThrough(new DecompressionStream("gzip"))).text();
-     }else source=new TextDecoder().decode(buffer);
-     const parsed=JSON.parse(source);
-     if(!parsed||!Array.isArray(parsed.layers))throw new Error("Invalid Redo Lottie data");
-     return parsed;
-    }catch(error){lastError=error;}
-   }
-   throw lastError||new Error("Redo animation could not be loaded");
+   const gift="Resistance%20Dog";
+   const listResponse=await fetch("https://api.changes.tg/models/"+gift,{mode:"cors",cache:"no-cache"});
+   if(!listResponse.ok)throw new Error("Redo model list HTTP "+listResponse.status);
+   const models=await listResponse.json();
+   const entries=Array.isArray(models)?models:(models.models||models.items||[]);
+   const model=entries.find(item=>String(item.name||item.model||"").toLowerCase()==="vpn");
+   if(!model)throw new Error("VPN model not found in Resistance Dog catalog");
+   const modelName=encodeURIComponent(model.name||model.model||"VPN");
+   const response=await fetch("https://api.changes.tg/model/"+gift+"/"+modelName+".json",{mode:"cors",cache:"force-cache"});
+   if(!response.ok)throw new Error("Redo animation HTTP "+response.status);
+   const parsed=await response.json();
+   const animation=parsed&&parsed.layers?parsed:(parsed&&parsed.animation&&parsed.animation.layers?parsed.animation:null);
+   if(!animation||!Array.isArray(animation.layers))throw new Error("Invalid Redo Lottie JSON");
+   return animation;
   })().catch(error=>{redoAnimationDataPromise=null;throw error;});
  }
  return redoAnimationDataPromise;
