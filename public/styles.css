@@ -1113,35 +1113,3 @@ body{background:radial-gradient(ellipse at 50% 0%,#211536 0%,#080611 72%)!import
  display:block!important;width:100%!important;height:100%!important;
 }
 
-
-/* Lightweight native Joker animation: no missing Lottie JSON/player or black canvas. */
-.reels .reel-cell.dog-win-cell img.joker-symbol-image{
- display:block!important;
- animation:redo-joker-win 1.15s ease-in-out infinite!important;
- filter:drop-shadow(0 0 7px rgba(0,230,255,.9)) drop-shadow(0 0 15px rgba(150,60,255,.7))!important;
-}
-.reels .reel-cell.dog-win-cell{
- position:relative;
-}
-.reels .reel-cell.dog-win-cell::after{
- content:"";
- position:absolute;
- inset:7%;
- border:2px solid rgba(0,230,255,.7);
- border-radius:50%;
- box-shadow:0 0 12px rgba(0,230,255,.65),inset 0 0 12px rgba(150,60,255,.35);
- pointer-events:none;
- animation:redo-joker-aura 1.15s ease-in-out infinite;
-}
-@keyframes redo-joker-win{
- 0%,100%{transform:scale(.88) rotate(-5deg);filter:drop-shadow(0 0 5px rgba(0,230,255,.7));}
- 50%{transform:scale(1.08) rotate(5deg);filter:drop-shadow(0 0 12px rgba(0,230,255,1)) drop-shadow(0 0 20px rgba(150,60,255,.85));}
-}
-@keyframes redo-joker-aura{
- 0%,100%{opacity:.35;transform:scale(.88);}
- 50%{opacity:1;transform:scale(1.04);}
-}
-@media(prefers-reduced-motion:reduce){
- .reels .reel-cell.dog-win-cell img.joker-symbol-image,
- .reels .reel-cell.dog-win-cell::after{animation:none!important;}
-}
