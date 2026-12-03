@@ -1121,3 +1121,18 @@ body{background:radial-gradient(ellipse at 50% 0%,#211536 0%,#080611 72%)!import
  display:block!important;pointer-events:none;overflow:visible!important;background:transparent!important;
 }
 .reels .reel-cell.dog-win-cell .redo-lottie svg{width:100%!important;height:100%!important;display:block!important}
+
+
+/* Vapurr winning animation: keep the still symbol fixed and animate a separate,
+   perfectly centered overlay so animated WebP dimensions cannot shift the reel. */
+.reels .reel-cell .symbol-pulse{position:relative!important;isolation:isolate}
+.reels .reel-cell img.vapurr-animation-layer{
+ position:absolute!important;left:50%!important;top:50%!important;
+ display:block!important;width:86%!important;height:86%!important;
+ max-width:86%!important;max-height:86%!important;
+ aspect-ratio:1/1!important;object-fit:contain!important;object-position:center!important;
+ transform:translate(-50%,-50%)!important;
+ margin:0!important;padding:0!important;border:0!important;border-radius:0!important;
+ background:transparent!important;box-shadow:none!important;
+ z-index:4!important;pointer-events:none!important;
+}
