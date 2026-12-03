@@ -322,7 +322,7 @@ function stopGiftAnimations(){
  document.querySelectorAll(".reel-cell.dog-win-cell").forEach(cell=>cell.classList.remove("dog-win-cell"));
  document.querySelectorAll(".dog-win-pulse").forEach(el=>el.classList.remove("dog-win-pulse"));
  document.querySelectorAll(".win-dog-animation").forEach(el=>el.classList.remove("win-dog-animation"));
- document.querySelectorAll("img.joker-symbol-image").forEach(img=>img.hidden=false);
+ document.querySelectorAll("img.joker-symbol-image").forEach(img=>{img.hidden=false;img.classList.remove("win-dog-animation");});
 }
 async function animateWinningGiftCells(){
  const imgs=[...document.querySelectorAll(".reel-cell.winning-cell img.joker-symbol-image")];
@@ -331,7 +331,7 @@ async function animateWinningGiftCells(){
  try{
   if(!window.lottie)throw new Error("Lottie player is unavailable");
   animationData=await loadRedoAnimationData();
- }catch(error){console.warn("Redo original animation:",error);return;}
+ }catch(error){console.warn("Redo original animation:",error);imgs.forEach(img=>img.classList.add("win-dog-animation"));return;}
  for(const img of imgs){
   const cell=img.closest(".reel-cell");
   const pulse=img.closest(".symbol-pulse");
