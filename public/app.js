@@ -382,26 +382,24 @@ async function animateWinningGiftCells(grid,winningLines){
   try{
    const animation=playerApi.loadAnimation({
     container:player,
-    renderer:"svg",
+    renderer:"canvas",
     loop:false,
-    autoplay:false,
+    autoplay:true,
     animationData,
-    rendererSettings:{preserveAspectRatio:"xMidYMid meet",progressiveLoad:false,hideOnTransparent:true}
+    rendererSettings:{clearCanvas:true,progressiveLoad:false,preserveAspectRatio:"xMidYMid meet"}
    });
    cell._redoVpnAnimation=animation;
    animation.addEventListener("DOMLoaded",()=>{
-    const svg=player.querySelector("svg");
-    if(!svg){
-     console.error("Original Resistance Dog VPN animation produced no SVG");
+    const canvas=player.querySelector("canvas");
+    if(!canvas){
+     console.error("Original Resistance Dog VPN animation produced no canvas");
      finish();
      return;
     }
-    svg.setAttribute("width","100%");
-    svg.setAttribute("height","100%");
-    svg.style.display="block";
-    svg.style.overflow="visible";
-    animation.goToAndPlay(0,true);
-    console.info("Original Resistance Dog VPN win animation started");
+    canvas.style.display="block";
+    canvas.style.width="100%";
+    canvas.style.height="100%";
+    console.info("Original Resistance Dog VPN canvas animation loaded");
    });
    animation.addEventListener("complete",finish);
    animation.addEventListener("data_failed",()=>{console.error("Original Resistance Dog VPN animation data failed");finish();});
