@@ -5,9 +5,14 @@
   "scripts": {
     "dev": "wrangler dev",
     "deploy": "wrangler deploy",
-    "db:migrate": "wrangler d1 migrations apply gift-game --remote"
+    "db:migrate": "wrangler d1 migrations apply gift-game --remote",
+    "build:vpn-preview": "vite build --config vite.tlottie.config.js"
   },
   "devDependencies": {
-    "wrangler": "^4.0.0"
+    "wrangler": "^4.0.0",
+    "vite": "8.3.4"
+  },
+  "dependencies": {
+    "tlottie": "0.3.0"
   }
 }
