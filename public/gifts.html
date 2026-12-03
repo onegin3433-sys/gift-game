@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#100b20"><title>Gift Game — каталог подарков</title><style>
+*{box-sizing:border-box}body{margin:0;padding:20px;background:#100b20;color:#fff;font:15px system-ui;max-width:900px;margin:auto}h1{color:#f4c86a}input,button{padding:12px;border-radius:10px;border:1px solid #70553b;background:#21172f;color:white}input{width:100%;margin:8px 0}button{cursor:pointer;background:#9c6a2c;font-weight:700}.muted{color:#b6a9c5;font-size:13px}.gift,.model{border:1px solid #594268;border-radius:14px;padding:14px;margin:10px 0;background:#1a1227}.model{display:grid;grid-template-columns:100px 1fr;gap:12px;align-items:center}.model img{width:100px;height:100px;object-fit:contain;background:#050505;border:2px solid #e6b95e;border-radius:14px}.links{display:flex;gap:12px;flex-wrap:wrap;margin-top:8px}.links a{color:#80e7ff}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px}pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:11px;color:#c9bdd5}.status{padding:10px;color:#f4c86a}
+</style></head><body>
+<h1>GIFT GAME · GIFT LIBRARY</h1>
+<p class="muted">Каталог коллекционных подарков Telegram. Выбери подарок, посмотри все модели и открой статичное превью или оригинальную анимацию. Для барабанов используем только модель — без NFT-фона и символа.</p>
+<input id="gift" placeholder="Название или slug подарка, например ResistanceDog">
+<button id="load">Загрузить модели</button>
+<div id="status" class="status">Введите название подарка или slug.</div><div id="results"></div>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function slug(s){return s.trim().replace(/\\s+/g,"-")}
+async function load(){const g=slug($("gift").value);if(!g)return;$("status").textContent="Загружаю модели…";$("results").innerHTML="";
+try{const r=await fetch("/api/gifts/models/"+encodeURIComponent(g));const data=await r.json();if(!r.ok)throw new Error(data.message||data.error||"Подарок не найден");
+const arr=Array.isArray(data)?data:(data.models||data.items||[]);
+if(!arr.length){$("status").textContent="Модели не найдены. Проверь slug подарка."; $("results").innerHTML="<pre>"+esc(JSON.stringify(data,null,2))+"</pre>";return}
+$("status").textContent="Найдено моделей: "+arr.length;
+$("results").innerHTML=arr.map(m=>{const name=m.name||m.telegramName||"Модель";const base="/api/gifts/model/"+encodeURIComponent(g)+"/"+encodeURIComponent(m.name||m.telegramName||"");
+return '<article class="model"><img loading="lazy" src="https://api.changes.tg/model/'+encodeURIComponent(g)+'/'+encodeURIComponent(m.name||m.telegramName||'')+'.png" alt=""><div><b>'+esc(name)+'</b><div class="muted">Редкость: '+esc(m.rarity||"—")+(m.crafted?" · crafted":"")+'</div><div class="links"><a target="_blank" href="https://api.changes.tg/model/'+encodeURIComponent(g)+'/'+encodeURIComponent(m.name||m.telegramName||'')+'.png">PNG</a><a target="_blank" href="https://api.changes.tg/model/'+encodeURIComponent(g)+'/'+encodeURIComponent(m.name||m.telegramName||'')+'.tgs">TGS анимация</a><a target="_blank" href="https://api.changes.tg/model/'+encodeURIComponent(g)+'/'+encodeURIComponent(m.name||m.telegramName||'')+'.svg">SVG</a><a target="_blank" href="https://api.changes.tg/model/'+encodeURIComponent(g)+'/'+encodeURIComponent(m.name||m.telegramName||'')+'/info">Инфо</a></div></div></article>'}).join("");
+}catch(e){$("status").textContent="Ошибка: "+e.message}}
+$("load").addEventListener("click",load);$("gift").addEventListener("keydown",e=>{if(e.key==="Enter")load()});
+</script></body></html>
