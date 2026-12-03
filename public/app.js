@@ -288,8 +288,11 @@ async function stopReel(strip,column){
 let redoVpnAnimationDataPromise=null;
 async function getRedoVpnAnimationData(){
  if(!redoVpnAnimationDataPromise){
-  redoVpnAnimationDataPromise=fetch("https://cdn.changes.tg/gifts/models/Resistance%20Dog/lottie/VPN.json")
-   .then(response=>{if(!response.ok)throw new Error("Original Telegram VPN animation unavailable");return response.json();});
+  redoVpnAnimationDataPromise=fetch("https://api.changes.tg/document/5354965585430097815.json")
+   .then(response=>{if(!response.ok)throw new Error("GiftChanges returned HTTP "+response.status);
+    const data=await response.json();
+    if(!data||!Array.isArray(data.layers)||!Number.isFinite(Number(data.op)))throw new Error("GiftChanges returned invalid Lottie JSON");
+    return data;});
  }
  return redoVpnAnimationDataPromise;
 }
@@ -331,7 +334,7 @@ async function animateWinningGiftCells(){
   try{
    const animation=window.lottie.loadAnimation({
     container:player,renderer:"svg",loop:false,autoplay:true,
-    animationData,assetsPath:"https://cdn.changes.tg/gifts/models/Resistance%20Dog/lottie/"
+    animationData
    });
    cell._redoVpnAnimation=animation;
    animation.addEventListener("complete",finish);
