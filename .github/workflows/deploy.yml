@@ -23,6 +23,10 @@ jobs:
       - name: Download and validate original Redo animation
         run: |
           set -euo pipefail
+          curl --fail --location --retry 5 --retry-all-errors --retry-delay 2 --connect-timeout 15 --max-time 90 https://cdnjs.cloudflare.com/ajax/libs/bodymovin/5.12.2/lottie.min.js --output public/lottie.min.js
+          test -s public/lottie.min.js
+          grep -q 'lottie' public/lottie.min.js
+          echo "Downloaded local Lottie player: $(wc -c < public/lottie.min.js) bytes"
           node --input-type=module <<'NODE'
           import fs from 'node:fs/promises';
           const gift = 'Resistance Dog';
@@ -38,7 +42,7 @@ jobs:
           if (!response.ok) throw new Error('Redo Lottie HTTP ' + response.status + ' for document ' + model.documentId);
           const data = await response.json();
           const animation = data?.layers ? data : data?.animation?.layers ? data.animation : null;
-          if (!animation || !Array.isArray(animation.layers) || animation.layers.length === 0) throw new Error('Downloaded Redo file is not valid Lottie JSON');
+          if (!animation || !Array.isArray(animation.layers) || animation.layers.length === 0 || !animation.v || !Number.isFinite(animation.fr) || !Number.isFinite(animation.ip) || !Number.isFinite(animation.op) || !Number.isFinite(animation.w) || !Number.isFinite(animation.h)) throw new Error('Downloaded Redo file is missing required Lottie metadata');
           await fs.writeFile('public/redo-animation.json', JSON.stringify(animation));
           console.log('Validated Redo animation: model=' + model.name + ', layers=' + animation.layers.length + ', bytes=' + (await fs.stat('public/redo-animation.json')).size);
           NODE
