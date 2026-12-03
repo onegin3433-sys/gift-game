@@ -362,12 +362,12 @@ async function animateWinningGiftCells(grid,winningLines){
    visualHost.appendChild(layer);
    cell.classList.add("redo-animation-active");
    const img=cell.querySelector("img.joker-symbol-image");
-   let handle=null,restored=false,started=false;
+   let handle=null,destroyPlayer=null,restored=false,started=false;
    const restore=()=>{
     if(restored)return;
     restored=true;
     if(cell._redoFallbackTimer){clearTimeout(cell._redoFallbackTimer);cell._redoFallbackTimer=null;}
-    try{handle?.destroy?.();}catch{}
+    try{destroyPlayer?.();}catch{}
     cell._redoAnimation=null;
     layer.remove();
     cell.classList.remove("redo-animation-active");
@@ -375,9 +375,11 @@ async function animateWinningGiftCells(grid,winningLines){
    };
    cell._redoFallbackTimer=window.setTimeout(restore,9000);
    try{
-    handle=createPlayer(layer,{src:"/redo-animation.json?v=redo-original-telegram-tgs-1",loop:false,autoplay:false,forceRender:true});
+    const instance=createPlayer(layer,{src:"/redo-animation.json?v=redo-original-telegram-tgs-1",loop:false,autoplay:false,forceRender:true});
+    handle=instance.tlottie;
+    destroyPlayer=instance.destroy;
     cell._redoAnimation=handle;
-    const player=handle.tlottie;
+    const player=handle;
     if(!player)throw new Error("TGS player instance was not created");
     player.on("load",()=>{
      if(restored||cell._redoAnimation!==handle||started)return;
