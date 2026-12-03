@@ -307,7 +307,7 @@ function stopGiftAnimations(){
  document.querySelectorAll("img.joker-symbol-image").forEach(img=>{img.hidden=false;});
 }
 async function animateWinningGiftCells(){
- const imgs=[...document.querySelectorAll(".reel-cell.winning-cell img.joker-symbol-image")];
+ const imgs=[...document.querySelectorAll(".reels .reel-cell img.joker-symbol-image")];
  if(!imgs.length)return;
  let animationData;
  try{
