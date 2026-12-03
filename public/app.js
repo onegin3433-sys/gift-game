@@ -289,18 +289,10 @@ let redoAnimationDataPromise=null;
 async function loadRedoAnimationData(){
  if(!redoAnimationDataPromise){
   redoAnimationDataPromise=(async()=>{
-   const catalogUrl="https://cdn.changes.tg/gifts/models/Resistance%20Dog/models.json";
-   const catalogResponse=await fetch(catalogUrl,{mode:"cors",cache:"no-cache"});
-   if(!catalogResponse.ok)throw new Error("Redo catalog HTTP "+catalogResponse.status);
-   const catalog=await catalogResponse.json();
-   const entries=Array.isArray(catalog)?catalog:(catalog.models||catalog.items||[]);
-   const model=entries.find(item=>String(item.name||"").toLowerCase()==="vpn"||String(item.telegramName||"").toLowerCase()==="vpn");
-   if(!model||!model.documentId)throw new Error("VPN model documentId missing in catalog");
-   const response=await fetch("https://api.changes.tg/document/"+encodeURIComponent(model.documentId)+".json",{mode:"cors",cache:"force-cache"});
-   if(!response.ok)throw new Error("Redo document HTTP "+response.status);
-   const parsed=await response.json();
-   const animation=parsed&&parsed.layers?parsed:(parsed&&parsed.animation&&parsed.animation.layers?parsed.animation:null);
-   if(!animation||!Array.isArray(animation.layers))throw new Error("Invalid Redo Lottie JSON");
+   const response=await fetch("/redo-animation.json?v=original-redo-1",{cache:"force-cache"});
+   if(!response.ok)throw new Error("Local Redo animation HTTP "+response.status);
+   const animation=await response.json();
+   if(!animation||!Array.isArray(animation.layers)||animation.layers.length===0)throw new Error("Invalid local Redo Lottie JSON");
    return animation;
   })().catch(error=>{redoAnimationDataPromise=null;throw error;});
  }
@@ -331,10 +323,12 @@ async function animateWinningGiftCells(){
   holder.className="redo-lottie";
   pulse.appendChild(holder);
   try{
-   holder._redoAnimation=window.lottie.loadAnimation({
+   const player=window.lottie.loadAnimation({
     container:holder,renderer:"svg",loop:true,autoplay:true,animationData
    });
-   img.hidden=true;
+   holder._redoAnimation=player;
+   player.addEventListener("DOMLoaded",()=>{img.hidden=true;});
+   player.addEventListener("data_failed",()=>{player.destroy();holder.remove();img.hidden=false;});
   }catch(error){holder.remove();console.warn("Redo animation render:",error);}
  }
 }
