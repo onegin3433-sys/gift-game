@@ -1103,11 +1103,11 @@ body{background:radial-gradient(ellipse at 50% 0%,#211536 0%,#080611 72%)!import
  border:0!important;border-radius:0!important;clip-path:none!important;-webkit-clip-path:none!important;
  background:#050505!important;box-shadow:none!important;transform-origin:center center!important;animation:none!important;
 }
-.reels .reel-cell.winning-cell.dog-win-cell .redo-lottie{
+.reels .reel-cell.dog-win-cell .redo-lottie{
  display:block!important;width:86%!important;height:86%!important;max-width:86%!important;max-height:86%!important;
  aspect-ratio:1/1!important;background:#050505!important;overflow:visible!important;
 }
-.reels .reel-cell.winning-cell.dog-win-cell .redo-lottie svg{
+.reels .reel-cell.dog-win-cell .redo-lottie svg{
  display:block!important;width:100%!important;height:100%!important;
 }
 
