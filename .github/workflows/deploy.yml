@@ -20,6 +20,29 @@ jobs:
       - name: Install dependencies
         run: npm install
 
+      - name: Download and validate original Redo animation
+        run: |
+          set -euo pipefail
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs/promises';
+          const gift = 'Resistance Dog';
+          const catalogUrl = 'https://api.changes.tg/models/' + encodeURIComponent(gift);
+          const catalogResponse = await fetch(catalogUrl);
+          if (!catalogResponse.ok) throw new Error('GiftChanges catalog HTTP ' + catalogResponse.status);
+          const catalog = await catalogResponse.json();
+          const models = Array.isArray(catalog) ? catalog : (catalog.models || catalog.items || []);
+          const model = models.find(x => String(x.name || '').toLowerCase() === 'vpn' || String(x.telegramName || '').toLowerCase() === 'vpn');
+          if (!model?.documentId) throw new Error('VPN model/documentId not found. Models: ' + models.map(x => x.name).join(', '));
+          const url = 'https://api.changes.tg/document/' + encodeURIComponent(model.documentId) + '.json';
+          const response = await fetch(url);
+          if (!response.ok) throw new Error('Redo Lottie HTTP ' + response.status + ' for document ' + model.documentId);
+          const data = await response.json();
+          const animation = data?.layers ? data : data?.animation?.layers ? data.animation : null;
+          if (!animation || !Array.isArray(animation.layers) || animation.layers.length === 0) throw new Error('Downloaded Redo file is not valid Lottie JSON');
+          await fs.writeFile('public/redo-animation.json', JSON.stringify(animation));
+          console.log('Validated Redo animation: model=' + model.name + ', layers=' + animation.layers.length + ', bytes=' + (await fs.stat('public/redo-animation.json')).size);
+          NODE
+
       - name: Validate frontend JavaScript
         run: node --check public/app.js
 
