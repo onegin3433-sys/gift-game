@@ -379,9 +379,12 @@ async function animateWinningGiftCells(grid,winningLines){
    const layer=document.createElement("span");
    layer.className="redo-animation-layer";
    layer.setAttribute("aria-hidden","true");
-   layer.style.cssText="position:absolute;inset:0;width:100%;height:100%;z-index:10;display:block;overflow:hidden;pointer-events:none;";
+   layer.style.cssText="position:absolute;inset:0;width:100%;height:100%;z-index:9999;display:block;overflow:visible;pointer-events:none;opacity:1;visibility:visible;";
+   const visualHost=cell.querySelector(".symbol-pulse")||cell;
    cell.style.position="relative";
-   cell.appendChild(layer);
+   visualHost.style.position="relative";
+   visualHost.style.isolation="isolate";
+   visualHost.appendChild(layer);
    cell.classList.add("redo-animation-active");
    const img=cell.querySelector("img.joker-symbol-image");
    let animation,restored=false;
@@ -412,10 +415,17 @@ async function animateWinningGiftCells(grid,winningLines){
      if(!svg){jokerDebug("Lottie готов, но SVG ещё не появился");return;}
      domLoadedSeen=true;
      animationStarted=true;
-     svg.style.width="100%";
-     svg.style.height="100%";
-     svg.style.display="block";
+     svg.style.setProperty("width","100%","important");
+     svg.style.setProperty("height","100%","important");
+     svg.style.setProperty("display","block","important");
+     svg.style.setProperty("opacity","1","important");
+     svg.style.setProperty("visibility","visible","important");
+     svg.style.setProperty("overflow","visible","important");
      svg.setAttribute("preserveAspectRatio","xMidYMid meet");
+     svg.querySelectorAll("*").forEach(node=>{
+      node.style.setProperty("visibility","visible","important");
+      node.style.setProperty("opacity","1","important");
+     });
      if(img)img.hidden=true;
      jokerDebug("SVG создан; запускаю оригинальную анимацию");
      try{animation.goToAndPlay(0,true);}catch(error){console.error("Could not start Resistance Dog timeline:",error);jokerDebug("ошибка запуска: "+(error.message||error));restore();}
