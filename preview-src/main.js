@@ -12,10 +12,15 @@ try {
     src: "/redo-animation.json?v=original-vpn-telegram-tgs",
     loop: true,
     autoplay: true,
-    forceRender: true
+    forceRender: true,
+    reportFrames: true
   });
+  window.__vpnTgsFrame = 0;
   tlottie.on("load", () => {
     status.textContent = "ОРИГИНАЛЬНАЯ АНИМАЦИЯ TELEGRAM · VPN";
+  });
+  tlottie.on("frame", ({ frames }) => {
+    window.__vpnTgsFrame = frames?.current ?? window.__vpnTgsFrame;
   });
   tlottie.on("error", ({ error }) => {
     console.error("TGS renderer error:", error);
