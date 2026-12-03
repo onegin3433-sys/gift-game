@@ -334,6 +334,7 @@ function warmRedoTgsRenderer(){
 }
 
 function stopGiftAnimations(){
+ stopVapurrAnimations();
  document.querySelectorAll(".reel-cell.redo-animation-active").forEach(cell=>{
   if(cell._redoFallbackTimer){clearTimeout(cell._redoFallbackTimer);cell._redoFallbackTimer=null;}
   try{cell._redoDestroy?.();}catch{}
