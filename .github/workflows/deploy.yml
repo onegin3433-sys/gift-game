@@ -84,6 +84,9 @@ jobs:
           if-no-files-found: error
           retention-days: 2
 
+      - name: Build Telegram TGS runtime for the game
+        run: npx vite build --config vite.tlottie-runtime.config.mjs
+
       - name: Validate frontend JavaScript
         run: node --check public/app.js
 
