@@ -308,20 +308,30 @@ function stopGiftAnimations(){
   cell.classList.remove("dog-win-cell");
  });
 }
+function getLottieApi(){
+ return window.bodymovin||window.lottie||null;
+}
 async function ensureLottiePlayer(){
- if(window.lottie)return window.lottie;
+ let api=getLottieApi();
+ if(api?.loadAnimation)return api;
  await new Promise((resolve,reject)=>{
-  const existing=document.querySelector('script[data-local-lottie]');
-  if(existing){existing.addEventListener("load",resolve,{once:true});existing.addEventListener("error",reject,{once:true});return;}
+  const existing=[...document.scripts].find(script=>script.src.includes("/lottie.min.js"));
+  if(existing){
+   if(existing.dataset.loaded==="1"){resolve();return;}
+   existing.addEventListener("load",resolve,{once:true});
+   existing.addEventListener("error",reject,{once:true});
+   return;
+  }
   const script=document.createElement("script");
-  script.src="/lottie.min.js?v=local-lottie-20261203-9";
+  script.src="/lottie.min.js?v=bodymovin-global-fix-20261203-13";
   script.dataset.localLottie="1";
-  script.onload=resolve;
-  script.onerror=()=>reject(new Error("Local Lottie player failed to load"));
+  script.onload=()=>{script.dataset.loaded="1";resolve();};
+  script.onerror=()=>reject(new Error("Local Bodymovin player failed to load"));
   document.head.appendChild(script);
  });
- if(!window.lottie)throw new Error("Lottie player did not initialize");
- return window.lottie;
+ api=getLottieApi();
+ if(!api?.loadAnimation)throw new Error("Bodymovin player did not initialize (window.bodymovin/window.lottie missing)");
+ return api;
 }
 async function animateWinningGiftCells(){
  const images=[...document.querySelectorAll(".reels .reel-cell.winning-cell img.joker-symbol-image")];
