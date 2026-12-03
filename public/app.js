@@ -318,6 +318,8 @@ function warmRedoTgsRenderer(){
  if(redoTgsWarmupStarted)return;
  redoTgsWarmupStarted=true;
  fetch("/redo-animation.json?v=redo-original-telegram-tgs-1",{cache:"force-cache"}).catch(()=>{});
+ /* Preload Vapurr sticker data before the first winning spin, not at reveal time. */
+ fetch(VAPURR_ANIM_SRC,{mode:"cors",cache:"force-cache"}).catch(()=>{});
  getRedoTgsPlayer().then(createPlayer=>{
   const host=document.createElement("span");
   host.style.cssText="position:fixed;left:-10000px;top:-10000px;width:64px;height:64px;overflow:hidden;visibility:hidden;pointer-events:none;";
@@ -504,15 +506,13 @@ async function animateWinningVapurrCells(grid,winningLines){
      started=true;
      const canvas=layer.querySelector("canvas");
      if(!canvas){restore();return;}
-     canvas.style.cssText="position:absolute!important;left:50%!important;top:50%!important;width:86%!important;height:86%!important;max-width:86%!important;max-height:86%!important;aspect-ratio:1/1!important;object-fit:contain!important;display:block!important;opacity:0!important;transition:opacity 90ms linear!important;transform:translate(-50%,-50%)!important;";
-     img.style.transition="opacity 90ms linear";
+     /* Start the first animation frame and cross-fade the still image together.
+        No extra animation-frame wait: the two visuals are stitched at the same instant. */
+     canvas.style.cssText="position:absolute!important;left:50%!important;top:50%!important;width:86%!important;height:86%!important;max-width:86%!important;max-height:86%!important;aspect-ratio:1/1!important;object-fit:contain!important;display:block!important;opacity:1!important;transition:opacity 80ms linear!important;transform:translate(-50%,-50%)!important;";
+     img.style.transition="opacity 80ms linear";
+     img.style.opacity="0";
      handle.play();
-     requestAnimationFrame(()=>requestAnimationFrame(()=>{
-      if(restored||cell._vapurrAnimation!==handle)return;
-      canvas.style.opacity="1";
-      img.style.opacity="0";
-      window.setTimeout(()=>{if(!restored)img.hidden=true;},110);
-     }));
+     window.setTimeout(()=>{if(!restored)img.hidden=true;},90);
     });
     handle.on("complete",restore);
     handle.on("error",({error}={})=>{console.error("Vapurr TGS animation error:",error);restore();});
