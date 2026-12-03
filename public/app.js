@@ -334,6 +334,19 @@ function stopGiftAnimations(){
   if(img)img.hidden=false;
  });
 }
+function jokerDebug(message){
+ let el=$("joker-debug-status");
+ if(!el){
+  el=document.createElement("div");
+  el.id="joker-debug-status";
+  el.style.cssText="position:fixed;left:12px;right:12px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:99999;padding:10px 13px;border:1px solid rgba(255,255,255,.22);border-radius:12px;background:rgba(7,12,25,.96);color:#fff;font:600 12px/1.4 system-ui,sans-serif;text-align:center;box-shadow:0 6px 24px rgba(0,0,0,.4);pointer-events:none;";
+  document.body.appendChild(el);
+ }
+ el.textContent="JOKER DEBUG: "+message;
+ el.style.display="block";
+ clearTimeout(el._hideTimer);
+ el._hideTimer=window.setTimeout(()=>{el.style.display="none";},10000);
+}
 async function animateWinningGiftCells(grid,winningLines){
  const paylines=[
   [[0,0],[0,1],[0,2]],[[1,0],[1,1],[1,2]],[[2,0],[2,1],[2,2]],
@@ -348,17 +361,21 @@ async function animateWinningGiftCells(grid,winningLines){
   }
  }
  if(!jokerCells.size){
-  if((winningLines||[]).length)console.info("Winning paylines contain no Joker; original animation correctly skipped");
+  const summary=(winningLines||[]).map(line=>"line "+line.id).join(", ")||"no winning lines";
+  console.info("Joker diagnostic: no Joker cells detected",{summary,grid,winningLines});
+  if((winningLines||[]).length)jokerDebug("выигрыш есть, но Joker не найден в линиях: "+summary);
   return;
  }
+ jokerDebug("Joker найден в ячейках "+[...jokerCells].join(", ")+"; загружаю Lottie");
  console.info("Resistance Dog animation trigger:",[...jokerCells]);
  try{
   const [player,data]=await Promise.all([getRedoLottiePlayer(),getRedoVpnAnimationData()]);
   console.info("Resistance Dog animation assets ready",{layers:data.layers.length,player:!!player.loadAnimation});
+  jokerDebug("файл загружен ("+data.layers.length+" слоёв), плеер готов");
   for(const key of jokerCells){
    const [row,col]=key.split(":").map(Number);
    const cell=$("reel-"+col)?.children[row];
-   if(!cell)continue;
+   if(!cell){jokerDebug("не найдена ячейка reel-"+col+", row "+row);continue;}
    const layer=document.createElement("span");
    layer.className="redo-animation-layer";
    layer.setAttribute("aria-hidden","true");
@@ -389,17 +406,19 @@ async function animateWinningGiftCells(grid,winningLines){
     animation.addEventListener("DOMLoaded",()=>{
      if(cell._redoAnimation!==animation||restored)return;
      const svg=layer.querySelector("svg");
-     if(!svg){restore();return;}
+     if(!svg){jokerDebug("Lottie DOMLoaded, но SVG не создан");restore();return;}
      svg.style.width="100%";
      svg.style.height="100%";
      svg.style.display="block";
      svg.setAttribute("preserveAspectRatio","xMidYMid meet");
      if(img)img.hidden=true;
-     try{animation.goToAndPlay(0,true);}catch(error){console.error("Could not start Resistance Dog timeline:",error);restore();}
+     jokerDebug("SVG создан; запускаю оригинальную анимацию");
+     try{animation.goToAndPlay(0,true);}catch(error){console.error("Could not start Resistance Dog timeline:",error);jokerDebug("ошибка запуска: "+(error.message||error));restore();}
     });
-    animation.addEventListener("complete",restore);
+    animation.addEventListener("complete",()=>{jokerDebug("анимация завершилась; возвращаю скин");restore();});
     animation.addEventListener("data_failed",()=>{
      console.error("Resistance Dog animation data_failed");
+     jokerDebug("Lottie сообщил data_failed");
      restore();
     });
    }catch(error){
@@ -410,7 +429,7 @@ async function animateWinningGiftCells(grid,winningLines){
  }catch(error){
   stopGiftAnimations();
   console.error("Resistance Dog animation failed:",error);
-  toast("Не удалось запустить анимацию Joker: "+(error.message||"ошибка"));
+  jokerDebug("ОШИБКА: "+(error.message||"неизвестная ошибка"));
  }
 }
 function showWinningLines(lines){
