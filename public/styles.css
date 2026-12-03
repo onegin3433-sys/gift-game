@@ -1108,6 +1108,7 @@ body{background:radial-gradient(ellipse at 50% 0%,#211536 0%,#080611 72%)!import
  display:block!important;width:86%!important;height:86%!important;max-width:86%!important;max-height:86%!important;
  aspect-ratio:1/1!important;background:#050505!important;overflow:visible!important;
 }
+.reels .reel-cell.dog-win-cell .redo-lottie canvas{display:block!important;width:100%!important;height:100%!important;}
 .reels .reel-cell.dog-win-cell .redo-lottie svg{
  display:block!important;width:100%!important;height:100%!important;
 }
