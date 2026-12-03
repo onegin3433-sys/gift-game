@@ -285,14 +285,59 @@ async function stopReel(strip,column){
  strip.style.transition="";
  vibrate(14);
 }
-function stopGiftAnimations(){
- document.querySelectorAll(".reel-cell.dog-win-cell").forEach(cell=>cell.classList.remove("dog-win-cell"));
+let redoVpnAnimationDataPromise=null;
+async function getRedoVpnAnimationData(){
+ if(!redoVpnAnimationDataPromise){
+  redoVpnAnimationDataPromise=fetch("https://cdn.changes.tg/gifts/models/Resistance%20Dog/lottie/VPN.json")
+   .then(response=>{if(!response.ok)throw new Error("Original Telegram VPN animation unavailable");return response.json();});
+ }
+ return redoVpnAnimationDataPromise;
 }
-function animateWinningGiftCells(){
- document.querySelectorAll(".reels .reel-cell.winning-cell img.joker-symbol-image").forEach(img=>{
-  const cell=img.closest(".reel-cell");
-  if(cell)cell.classList.add("dog-win-cell");
+function stopGiftAnimations(){
+ document.querySelectorAll(".reel-cell.dog-win-cell").forEach(cell=>{
+  const animation=cell._redoVpnAnimation;
+  if(animation){try{animation.destroy();}catch{}cell._redoVpnAnimation=null;}
+  cell.querySelector(".redo-lottie")?.remove();
+  const img=cell.querySelector("img.joker-symbol-image");
+  if(img)img.hidden=false;
+  cell.classList.remove("dog-win-cell");
  });
+}
+async function animateWinningGiftCells(){
+ const images=[...document.querySelectorAll(".reels .reel-cell.winning-cell img.joker-symbol-image")];
+ if(!images.length||!window.lottie)return;
+ let animationData;
+ try{animationData=await getRedoVpnAnimationData();}
+ catch(error){console.warn("Original Resistance Dog VPN animation:",error);return;}
+ await Promise.all(images.map(img=>new Promise(resolve=>{
+  const cell=img.closest(".reel-cell");
+  if(!cell){resolve();return;}
+  cell.classList.add("dog-win-cell");
+  const player=document.createElement("span");
+  player.className="redo-lottie";
+  player.setAttribute("aria-hidden","true");
+  cell.appendChild(player);
+  img.hidden=true;
+  let settled=false;
+  const finish=()=>{
+   if(settled)return;
+   settled=true;
+   const animation=cell._redoVpnAnimation;
+   if(animation){try{animation.destroy();}catch{}cell._redoVpnAnimation=null;}
+   player.remove();
+   img.hidden=false;
+   cell.classList.remove("dog-win-cell");
+   resolve();
+  };
+  try{
+   const animation=window.lottie.loadAnimation({container:player,renderer:"svg",loop:false,autoplay:true,animationData});
+   cell._redoVpnAnimation=animation;
+   animation.addEventListener("complete",finish);
+   const fps=Number(animationData.fr)||60;
+   const frames=Math.max(1,(Number(animationData.op)||fps)-(Number(animationData.ip)||0));
+   setTimeout(finish,Math.ceil(frames/fps*1000)+1200);
+  }catch(error){console.warn("Could not play original VPN animation:",error);finish();}
+ })));
 }
 function showWinningLines(lines){
  stopGiftAnimations();
