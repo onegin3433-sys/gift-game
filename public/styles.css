@@ -1327,3 +1327,10 @@ body{background:radial-gradient(ellipse at 50% 0%,#211536 0%,#080611 72%)!import
 #top-modal .top-row>strong{display:flex;align-items:center;justify-content:flex-end;gap:3px;max-width:112px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:9px}
 #top-modal .top-row>strong .points-coin{width:13px;height:13px;flex:0 0 13px;object-fit:contain}
 @media(max-width:360px){#top-modal .top-card{padding:22px 10px}#top-modal .top-row{grid-template-columns:21px minmax(0,1fr) auto;gap:6px;padding:9px 7px}#top-modal .top-rank{width:21px}#top-modal .top-avatar{flex-basis:26px;width:26px;height:26px}#top-modal .top-row>strong{max-width:92px;font-size:8px}}
+
+
+/* Header brand: replace the star and SLOTS CLUB subtitle with the Redo mascot. */
+.brand{gap:7px;letter-spacing:1px}
+.brand .brand-redo{display:block;width:39px;height:39px;flex:0 0 39px;object-fit:contain;object-position:center}
+.brand>b{display:block;font-size:13px;font-weight:800;line-height:1.15;white-space:nowrap}
+@media(max-width:700px){.brand .brand-redo{width:37px;height:37px;flex-basis:37px}.brand>b{font-size:12px}}
