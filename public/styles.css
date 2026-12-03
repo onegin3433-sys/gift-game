@@ -1101,7 +1101,7 @@ body{background:radial-gradient(ellipse at 50% 0%,#211536 0%,#080611 72%)!import
  display:block!important;width:86%!important;height:86%!important;max-width:86%!important;max-height:86%!important;
  aspect-ratio:1/1!important;object-fit:contain!important;object-position:center!important;
  border:0!important;border-radius:0!important;clip-path:none!important;-webkit-clip-path:none!important;
- background:#050505!important;box-shadow:none!important;transform:none!important;animation:none!important;
+ background:#050505!important;box-shadow:none!important;transform-origin:center center!important;animation:none!important;
 }
 .reels .reel-cell.winning-cell{
  z-index:6!important;overflow:visible!important;
@@ -1118,6 +1118,9 @@ body{background:radial-gradient(ellipse at 50% 0%,#211536 0%,#080611 72%)!import
  to{filter:brightness(1.55) drop-shadow(0 0 10px #36efff) drop-shadow(0 0 18px #bd55ff)}
 }
 @keyframes clean-dog-win{
- from{filter:brightness(1) drop-shadow(0 0 3px #36efff)}
- to{filter:brightness(1.65) drop-shadow(0 0 12px #36efff) drop-shadow(0 0 22px #bd55ff)}
+ 0%{transform:translateY(0) scale(1) rotate(0deg);filter:brightness(1) drop-shadow(0 0 3px #36efff)}
+ 25%{transform:translateY(-5px) scale(1.12) rotate(-7deg);filter:brightness(1.35) drop-shadow(0 0 12px #36efff)}
+ 50%{transform:translateY(-2px) scale(1.18) rotate(0deg);filter:brightness(1.7) drop-shadow(0 0 17px #36efff) drop-shadow(0 0 24px #bd55ff)}
+ 75%{transform:translateY(-5px) scale(1.12) rotate(7deg);filter:brightness(1.35) drop-shadow(0 0 12px #36efff)}
+ 100%{transform:translateY(0) scale(1) rotate(0deg);filter:brightness(1) drop-shadow(0 0 3px #36efff)}
 }
