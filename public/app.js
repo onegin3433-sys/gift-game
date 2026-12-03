@@ -439,8 +439,7 @@ async function animateWinningGiftCells(grid,winningLines){
 function stopVapurrAnimations(){
  document.querySelectorAll(".reel-cell.vapurr-animation-active").forEach(cell=>{
   if(cell._vapurrTimer){clearTimeout(cell._vapurrTimer);cell._vapurrTimer=null;}
-  const img=cell.querySelector("img.vapurr-symbol-image");
-  if(img){img.src=img.dataset.staticSrc||VAPURR_STATIC_SRC;}
+  cell.querySelector(".vapurr-animation-layer")?.remove();
   cell.classList.remove("vapurr-animation-active");
  });
 }
@@ -454,22 +453,31 @@ function animateWinningVapurrCells(grid,winningLines){
   const coords=paylines[Number(line.id)];
   if(!coords)continue;
   for(const [row,col] of coords){
-   if(String(grid?.[row]?.[col]??"").trim()==="7️⃣")cells.add(row+":"+col);
+   const symbol=String(grid?.[row]?.[col]??"").replace(/\\uFE0F/g,"").trim();
+   if(symbol==="7️⃣"||symbol==="7⃣")cells.add(row+":"+col);
   }
  }
  for(const key of cells){
   const [row,col]=key.split(":").map(Number);
   const cell=$("reel-"+col)?.children[row];
+  const base=cell?.querySelector(".symbol-pulse");
   const img=cell?.querySelector("img.vapurr-symbol-image");
-  if(!cell||!img)continue;
+  if(!cell||!base||!img)continue;
   if(cell._vapurrTimer)clearTimeout(cell._vapurrTimer);
+  cell.querySelector(".vapurr-animation-layer")?.remove();
+  const layer=document.createElement("img");
+  layer.className="vapurr-animation-layer";
+  layer.src=VAPURR_ANIM_SRC;
+  layer.alt="";
+  layer.setAttribute("aria-hidden","true");
+  layer.decoding="async";
+  base.appendChild(layer);
   cell.classList.add("vapurr-animation-active");
-  img.src=VAPURR_ANIM_SRC;
   cell._vapurrTimer=window.setTimeout(()=>{
-   img.src=img.dataset.staticSrc||VAPURR_STATIC_SRC;
+   layer.remove();
    cell.classList.remove("vapurr-animation-active");
    cell._vapurrTimer=null;
-  },2600);
+  },3200);
  }
 }
 function showWinningLines(lines){
