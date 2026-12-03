@@ -9,9 +9,9 @@ const I18N={"ru":{"welcome":"ТВОЯ УДАЧА НАЧИНАЕТСЯ ЗДЕСЬ
 let language=["ru","en","es"].includes(localStorage.getItem("giftgame-language"))?localStorage.getItem("giftgame-language"):"es";
 const tr=key=>I18N[language]?.[key]||I18N.ru[key]||key;
 const RULES_I18N={
-ru:{title:"ПРАВИЛА ИГРЫ",intro:"Собери три одинаковых символа на одной из пяти линий и получи Gift Coins!",how:"КАК НАЧИСЛЯЮТСЯ GIFT COINS",step1:"Каждый запуск барабанов расходует один спин.",step2:"На каждой из пяти линий проверяются три символа.",step3:"За совпадение начисляются Gift Coins по коэффициенту символа.",step4:"Выигрыши по нескольким линиям складываются.",example:"<b>Пример:</b> три 🍒 на линии = <strong>8 Gift Coins</strong> за один спин.",table:"ТАБЛИЦА ВЫИГРЫШЕЙ",cherry:"Вишни",lemon:"Лимон",grape:"Виноград",clover:"Клевер",bell:"Колокольчик",diamond:"Бриллиант",seven:"Семёрка",joker:"Джокер",jokerInfo:"<b>🃏 Джокер — универсальный символ.</b> Он заменяет недостающий символ. Если на линии выпали только джокеры, комбинация рассчитывается как семёрка — ×45.",foot:"Gift Coins начисляются только за выигрыш. Если комбинации нет, игрок не получает Gift Coins, но спин расходуется. Gift Coins нельзя тратить на спины или ставки."},
-en:{title:"GAME RULES",intro:"Match three identical symbols on any of the five paylines to earn Gift Coins!",how:"HOW GIFT COINS ARE AWARDED",step1:"Each spin uses one available spin.",step2:"Three symbols are checked on each of the five paylines.",step3:"Matching symbols award Gift Coins using the symbol multiplier.",step4:"Gift Coins from multiple winning lines are added together.",example:"<b>Example:</b> three 🍒 on a line = <strong>8 Gift Coins</strong> for one spin.",table:"PAYOUT TABLE",cherry:"Cherries",lemon:"Lemon",grape:"Grapes",clover:"Clover",bell:"Bell",diamond:"Diamond",seven:"Seven",joker:"Joker",jokerInfo:"<b>🃏 The Joker is a wild symbol.</b> It replaces a missing symbol. If a payline contains only Jokers, the combination pays as Seven — ×45.",foot:"Gift Coins are awarded only for winning combinations. If there is no win, no Gift Coins are earned, but the spin is still used. Gift Coins cannot be spent on spins or bets."},
-es:{title:"REGLAS DEL JUEGO",intro:"¡Alineá tres símbolos iguales en cualquiera de las cinco líneas para ganar Gift Coins!",how:"CÓMO SE OTORGAN LOS GIFT COINS",step1:"Cada giro consume un giro disponible.",step2:"Se comprueban tres símbolos en cada una de las cinco líneas.",step3:"Las combinaciones ganadoras otorgan Gift Coins según el multiplicador del símbolo.",step4:"Los Gift Coins de varias líneas ganadoras se suman.",example:"<b>Ejemplo:</b> tres 🍒 en una línea = <strong>8 Gift Coins</strong> por un giro.",table:"TABLA DE PREMIOS",cherry:"Cerezas",lemon:"Limón",grape:"Uvas",clover:"Trébol",bell:"Campana",diamond:"Diamante",seven:"Siete",joker:"Comodín",jokerInfo:"<b>🃏 El comodín es un símbolo universal.</b> Reemplaza el símbolo que falta. Si una línea tiene solo comodines, paga como Siete — ×45.",foot:"Los Gift Coins se otorgan solo por combinaciones ganadoras. Si no hay premio, no se reciben Gift Coins, pero el giro se consume. Los Gift Coins no se pueden usar para jugar ni apostar."}
+ru:{title:"ПРАВИЛА ИГРЫ",intro:"Собери три одинаковых символа на одной из пяти линий и получи Gift Coins!",how:"КАК НАЧИСЛЯЮТСЯ GIFT COINS",step1:"Каждый запуск барабанов расходует один спин.",step2:"На каждой из пяти линий проверяются три символа.",step3:"За совпадение начисляются Gift Coins по коэффициенту символа.",step4:"Выигрыши по нескольким линиям складываются.",example:"<b>Пример:</b> три 🍒 на линии = <strong>8 Gift Coins</strong> за один спин.",table:"ТАБЛИЦА ВЫИГРЫШЕЙ",cherry:"Вишни",lemon:"Лимон",grape:"Виноград",clover:"Клевер",bell:"Колокольчик",diamond:"Бриллиант",seven:"Vapurr",joker:"Джокер",jokerInfo:"<b>🃏 Джокер — универсальный символ.</b> Он заменяет недостающий символ. Если на линии выпали только джокеры, комбинация рассчитывается как Vapurr — ×45.",foot:"Gift Coins начисляются только за выигрыш. Если комбинации нет, игрок не получает Gift Coins, но спин расходуется. Gift Coins нельзя тратить на спины или ставки."},
+en:{title:"GAME RULES",intro:"Match three identical symbols on any of the five paylines to earn Gift Coins!",how:"HOW GIFT COINS ARE AWARDED",step1:"Each spin uses one available spin.",step2:"Three symbols are checked on each of the five paylines.",step3:"Matching symbols award Gift Coins using the symbol multiplier.",step4:"Gift Coins from multiple winning lines are added together.",example:"<b>Example:</b> three 🍒 on a line = <strong>8 Gift Coins</strong> for one spin.",table:"PAYOUT TABLE",cherry:"Cherries",lemon:"Lemon",grape:"Grapes",clover:"Clover",bell:"Bell",diamond:"Diamond",seven:"Vapurr",joker:"Joker",jokerInfo:"<b>🃏 The Joker is a wild symbol.</b> It replaces a missing symbol. If a payline contains only Jokers, the combination pays as Vapurr — ×45.",foot:"Gift Coins are awarded only for winning combinations. If there is no win, no Gift Coins are earned, but the spin is still used. Gift Coins cannot be spent on spins or bets."},
+es:{title:"REGLAS DEL JUEGO",intro:"¡Alineá tres símbolos iguales en cualquiera de las cinco líneas para ganar Gift Coins!",how:"CÓMO SE OTORGAN LOS GIFT COINS",step1:"Cada giro consume un giro disponible.",step2:"Se comprueban tres símbolos en cada una de las cinco líneas.",step3:"Las combinaciones ganadoras otorgan Gift Coins según el multiplicador del símbolo.",step4:"Los Gift Coins de varias líneas ganadoras se suman.",example:"<b>Ejemplo:</b> tres 🍒 en una línea = <strong>8 Gift Coins</strong> por un giro.",table:"TABLA DE PREMIOS",cherry:"Cerezas",lemon:"Limón",grape:"Uvas",clover:"Trébol",bell:"Campana",diamond:"Diamante",seven:"Vapurr",joker:"Comodín",jokerInfo:"<b>🃏 El comodín es un símbolo universal.</b> Reemplaza el símbolo que falta. Si una línea tiene solo comodines, paga como Vapurr — ×45.",foot:"Los Gift Coins se otorgan solo por combinaciones ganadoras. Si no hay premio, no se reciben Gift Coins, pero el giro se consume. Los Gift Coins no se pueden usar para jugar ni apostar."}
 };
 
 function applyLanguage(){
@@ -92,7 +92,7 @@ function localizeExtended(){
  text("#profile-modal .eyebrow","profileEyebrow");html("#profile-modal h2","profileTitle");text("#profile-modal .muted","profileDesc");
  text("#profile-stats span","stats");text("#profile-referrals span","referrals");text("#profile-rules span","rules");
  html("#referrals-modal h2","refTitle");html("#stats-modal h2","statsTitle");html("#rules-modal h2","rulesTitle");
- const rulesAlt=["cherry","lemon","grape","clover","bell","diamond","seven","joker"];document.querySelectorAll(".rules-symbol img").forEach((img,i)=>{if(rulesAlt[i])img.alt=xt(rulesAlt[i]);});
+ const rulesAlt=["cherry","lemon","grape","clover","bell","diamond","Vapurr","joker"];document.querySelectorAll(".rules-symbol img").forEach((img,i)=>{if(rulesAlt[i])img.alt=xt(rulesAlt[i]);});
  const periodLabel=document.querySelector(".top-period-tabs");if(periodLabel)periodLabel.setAttribute("aria-label",xt("periodLabel"));
  document.querySelectorAll(".shop-offer").forEach(el=>{const code=el.dataset.product;const b=el.querySelector("b"),small=el.querySelector("small");if(code==="vip"){if(b)b.textContent=xt("vipForever");if(small)small.textContent=xt("vipDesc");}else{const count=code?.split("_")[1];if(b)b.textContent=(count||"")+" "+xt("spinWord");if(small)small.textContent=xt(code==="spins_100"?"pack":code==="spins_200"?"discount5":code==="spins_300"?"discount10":code==="spins_400"?"discount15":"discount20");}});
  const copy=$("referrals-copy");if(copy)copy.textContent=xt("copy");
@@ -235,9 +235,13 @@ async function init(){
  }
 }
 function randomSymbol(){return symbols[Math.floor(Math.random()*symbols.length)];}
+const VAPURR_STATIC_SRC="https://tg.me/api/media/gift-art/scaredcat/model.bUP0pTQJyP3Nmq-UZtzGjoURp0FMh7rBmKfjfqfMbe93oeXNBYTBe88sv_koiJw8.webp";
+const VAPURR_ANIM_SRC="https://stickers.fullyst.com/6af8c37b-67d7-54d8-ae83-7cbe3e1c4aac/full/AgADMGAAAn_OsEs.webp";
 function symbolHTML(symbol){
- const key=String(symbol??"").replace(/\uFE0F/g,"").trim();
+ const raw=String(symbol??"").trim();
+ const key=raw.replace(/\uFE0F/g,"").trim();
  if(key==="🃏")return '<img class="reel-symbol-image joker-symbol-image" src="https://api.changes.tg/model/Resistance%20Dog/VPN.png" alt="Resistance Dog VPN">';
+ if(raw==="7️⃣"||key==="7⃣")return '<img class="reel-symbol-image vapurr-symbol-image" src="'+VAPURR_STATIC_SRC+'" data-static-src="'+VAPURR_STATIC_SRC+'" alt="Vapurr">';
  return key;
 }
 function cellsHTML(items){
@@ -355,6 +359,7 @@ function jokerDebug(message){
  el._hideTimer=window.setTimeout(()=>{el.style.display="none";},10000);
 }
 async function animateWinningGiftCells(grid,winningLines){
+ stopVapurrAnimations();
  const paylines=[
   [[0,0],[0,1],[0,2]],[[1,0],[1,1],[1,2]],[[2,0],[2,1],[2,2]],
   [[0,0],[1,1],[2,2]],[[2,0],[1,1],[0,2]]
@@ -430,6 +435,42 @@ async function animateWinningGiftCells(grid,winningLines){
  }catch(error){stopGiftAnimations();console.error("Resistance Dog TGS animation failed:",error);}
 }
 
+function stopVapurrAnimations(){
+ document.querySelectorAll(".reel-cell.vapurr-animation-active").forEach(cell=>{
+  if(cell._vapurrTimer){clearTimeout(cell._vapurrTimer);cell._vapurrTimer=null;}
+  const img=cell.querySelector("img.vapurr-symbol-image");
+  if(img){img.src=img.dataset.staticSrc||VAPURR_STATIC_SRC;}
+  cell.classList.remove("vapurr-animation-active");
+ });
+}
+function animateWinningVapurrCells(grid,winningLines){
+ const paylines=[
+  [[0,0],[0,1],[0,2]],[[1,0],[1,1],[1,2]],[[2,0],[2,1],[2,2]],
+  [[0,0],[1,1],[2,2]],[[2,0],[1,1],[0,2]]
+ ];
+ const cells=new Set();
+ for(const line of winningLines||[]){
+  const coords=paylines[Number(line.id)];
+  if(!coords)continue;
+  for(const [row,col] of coords){
+   if(String(grid?.[row]?.[col]??"").trim()==="7️⃣")cells.add(row+":"+col);
+  }
+ }
+ for(const key of cells){
+  const [row,col]=key.split(":").map(Number);
+  const cell=$("reel-"+col)?.children[row];
+  const img=cell?.querySelector("img.vapurr-symbol-image");
+  if(!cell||!img)continue;
+  if(cell._vapurrTimer)clearTimeout(cell._vapurrTimer);
+  cell.classList.add("vapurr-animation-active");
+  img.src=VAPURR_ANIM_SRC;
+  cell._vapurrTimer=window.setTimeout(()=>{
+   img.src=img.dataset.staticSrc||VAPURR_STATIC_SRC;
+   cell.classList.remove("vapurr-animation-active");
+   cell._vapurrTimer=null;
+  },2600);
+ }
+}
 function showWinningLines(lines){
  stopGiftAnimations();
  document.querySelectorAll(".payline").forEach(line=>line.classList.remove("won","pulse"));
@@ -477,6 +518,7 @@ $("spin").addEventListener("click",async()=>{
   stopSpinSound();
   showWinningLines(data.winningLines);
   await animateWinningGiftCells(data.grid,data.winningLines);
+  animateWinningVapurrCells(data.grid,data.winningLines);
   spins=data.spins;points=data.points;
   if(data.winningLines?.length){
    if(soundEnabled)winSound();
