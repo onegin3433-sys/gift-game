@@ -384,8 +384,8 @@ document.querySelectorAll("[data-top-period]").forEach(button=>button.addEventLi
 $("nav-top").addEventListener("click",openTop);
 $("top-modal").addEventListener("click",event=>{if(event.target===$("top-modal"))$("top-modal").classList.add("hidden");});
 document.querySelectorAll("[data-close-top]").forEach(button=>button.addEventListener("click",()=>$("top-modal").classList.add("hidden")));
-function openGift Coins(){$("points-modal").classList.remove("hidden");document.querySelectorAll(".shop-offer[data-product=\"vip\"]").forEach(b=>{b.disabled=vipActive;b.innerHTML=vipActive?'<span><b>👑 '+xt("vipActive")+'</b><small>'+xt("vipMultiplier")+'</small></span><strong>'+xt("purchased")+'</strong>':b.innerHTML;});}
-$("nav-shop").addEventListener("click",openGift Coins);
+function openGiftCoins(){$("points-modal").classList.remove("hidden");document.querySelectorAll(".shop-offer[data-product=\"vip\"]").forEach(b=>{b.disabled=vipActive;b.innerHTML=vipActive?'<span><b>👑 '+xt("vipActive")+'</b><small>'+xt("vipMultiplier")+'</small></span><strong>'+xt("purchased")+'</strong>':b.innerHTML;});}
+$("nav-shop").addEventListener("click",openGiftCoins);
 $("points-modal").addEventListener("click",event=>{if(event.target===$("points-modal"))$("points-modal").classList.add("hidden");});
 document.querySelectorAll("[data-close-points]").forEach(button=>button.addEventListener("click",()=>$("points-modal").classList.add("hidden")));
 document.querySelectorAll(".shop-offer").forEach(button=>button.addEventListener("click",async()=>{if(button.disabled)return;const code=button.dataset.product;button.disabled=true;try{if(!tg?.openInvoice)throw new Error(xt("openTelegramPay"));const data=await api("/api/shop/invoice",{product:code});tg.openInvoice(data.invoiceLink,status=>{if(status==="paid"){toast(code==="vip"?xt("vipActivated"):xt("paymentSuccess"));setTimeout(init,700);}else if(status==="failed")toast(tr("paidFail"));button.disabled=false;});}catch(error){toast(error.message||tr("paidFail"));button.disabled=false;}}));
