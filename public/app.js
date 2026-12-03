@@ -325,6 +325,7 @@ async function getRedoVpnAnimationData(){
 }
 function stopGiftAnimations(){
  document.querySelectorAll(".reel-cell.redo-animation-active").forEach(cell=>{
+  if(cell._redoFallbackTimer){clearTimeout(cell._redoFallbackTimer);cell._redoFallbackTimer=null;}
   try{cell._redoAnimation?.destroy();}catch{}
   cell._redoAnimation=null;
   cell.querySelector(".redo-animation-layer")?.remove();
