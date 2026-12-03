@@ -237,7 +237,7 @@ async function init(){
 function randomSymbol(){return symbols[Math.floor(Math.random()*symbols.length)];}
 function symbolHTML(symbol){
  const key=String(symbol??"").replace(/\\uFE0F/g,"").trim();
- if(key==="🃏")return '<img class="reel-symbol-image joker-symbol-image" src="/redo-mascot.webp?v=20261203-2" alt="Resistance Dog VPN">';
+ if(key==="🃏")return '<img class="reel-symbol-image joker-symbol-image" src="https://cdn.changes.tg/gifts/documents/5354965585430097815.png" alt="Resistance Dog VPN">';
  return key;
 }
 function cellsHTML(items){
@@ -289,10 +289,12 @@ let redoVpnAnimationDataPromise=null;
 async function getRedoVpnAnimationData(){
  if(!redoVpnAnimationDataPromise){
   redoVpnAnimationDataPromise=fetch("https://api.changes.tg/document/5354965585430097815.json")
-   .then(response=>{if(!response.ok)throw new Error("GiftChanges returned HTTP "+response.status);
+   .then(async response=>{
+    if(!response.ok)throw new Error("GiftChanges document lookup failed: HTTP "+response.status);
     const data=await response.json();
-    if(!data||!Array.isArray(data.layers)||!Number.isFinite(Number(data.op)))throw new Error("GiftChanges returned invalid Lottie JSON");
-    return data;});
+    if(!data||!Array.isArray(data.layers))throw new Error("GiftChanges returned no Lottie layers");
+    return data;
+   });
  }
  return redoVpnAnimationDataPromise;
 }
@@ -309,10 +311,10 @@ function stopGiftAnimations(){
 async function animateWinningGiftCells(){
  const images=[...document.querySelectorAll(".reels .reel-cell.winning-cell img.joker-symbol-image")];
  if(!images.length)return;
- if(!window.lottie){console.warn("Lottie player did not load; keeping static Joker visible");return;}
+ if(!window.lottie){console.error("Lottie player missing");return;}
  let animationData;
  try{animationData=await getRedoVpnAnimationData();}
- catch(error){console.warn("Original Resistance Dog VPN animation:",error);return;}
+ catch(error){console.error("Resistance Dog VPN animation download failed:",error);return;}
  await Promise.all(images.map(img=>new Promise(resolve=>{
   const cell=img.closest(".reel-cell");
   if(!cell){resolve();return;}
@@ -332,17 +334,12 @@ async function animateWinningGiftCells(){
    resolve();
   };
   try{
-   const animation=window.lottie.loadAnimation({
-    container:player,renderer:"svg",loop:false,autoplay:true,
-    animationData
-   });
+   const animation=window.lottie.loadAnimation({container:player,renderer:"svg",loop:true,autoplay:true,animationData});
    cell._redoVpnAnimation=animation;
-   animation.addEventListener("complete",finish);
-   animation.addEventListener("data_failed",finish);
-   const fps=Number(animationData.fr)||60;
-   const frames=Math.max(1,(Number(animationData.op)||fps)-(Number(animationData.ip)||0));
-   setTimeout(finish,Math.ceil(frames/fps*1000)+1800);
-  }catch(error){console.warn("Could not play original VPN animation:",error);finish();}
+   animation.addEventListener("DOMLoaded",()=>console.info("Resistance Dog VPN animation rendered"));
+   animation.addEventListener("data_failed",()=>{console.error("Resistance Dog VPN Lottie asset failed");finish();});
+   setTimeout(finish,5000);
+  }catch(error){console.error("Resistance Dog VPN Lottie render failed:",error);finish();}
  })));
 }
 function showWinningLines(lines){
