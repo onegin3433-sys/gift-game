@@ -320,21 +320,32 @@ function getLottieApi(){
 async function ensureLottiePlayer(){
  let api=getLottieApi();
  if(api?.loadAnimation)return api;
- await new Promise((resolve,reject)=>{
-  const existing=[...document.scripts].find(script=>script.src.includes("/lottie.min.js"));
-  if(existing){
-   if(existing.dataset.loaded==="1"){resolve();return;}
-   existing.addEventListener("load",resolve,{once:true});
-   existing.addEventListener("error",reject,{once:true});
-   return;
+ const existing=[...document.scripts].find(script=>script.src.includes("/lottie.min.js"));
+ if(existing){
+  // index.html loads the local player before app.js. Its load event has
+  // normally already fired by the time this function runs; waiting for it
+  // again leaves the animation Promise pending forever.
+  if(document.readyState!=="loading"||existing.readyState==="complete"||existing.dataset.loaded==="1"){
+   api=getLottieApi();
+   if(api?.loadAnimation)return api;
+   throw new Error("Local Bodymovin script finished loading but exposed no supported player API");
   }
-  const script=document.createElement("script");
-  script.src="/lottie.min.js?v=bodymovin-global-fix-20261203-13";
-  script.dataset.localLottie="1";
-  script.onload=()=>{script.dataset.loaded="1";resolve();};
-  script.onerror=()=>reject(new Error("Local Bodymovin player failed to load"));
-  document.head.appendChild(script);
- });
+  await new Promise((resolve,reject)=>{
+   const timer=window.setTimeout(()=>reject(new Error("Timed out waiting for local Bodymovin player")),5000);
+   existing.addEventListener("load",()=>{window.clearTimeout(timer);resolve();},{once:true});
+   existing.addEventListener("error",()=>{window.clearTimeout(timer);reject(new Error("Local Bodymovin player failed to load"));},{once:true});
+  });
+ }else{
+  await new Promise((resolve,reject)=>{
+   const script=document.createElement("script");
+   script.src="/lottie.min.js?v=local-lottie-20261203-8";
+   script.dataset.localLottie="1";
+   script.onload=()=>{script.dataset.loaded="1";resolve();};
+   script.onerror=()=>reject(new Error("Local Bodymovin player failed to load"));
+   document.head.appendChild(script);
+   window.setTimeout(()=>reject(new Error("Timed out loading local Bodymovin player")),5000);
+  });
+ }
  api=getLottieApi();
  if(!api?.loadAnimation)throw new Error("Bodymovin player did not initialize (window.bodymovin/window.lottie missing)");
  return api;
