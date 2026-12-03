@@ -295,68 +295,63 @@ async function stopReel(strip,column){
 function stopGiftAnimations(){
  document.querySelectorAll(".gift-lottie").forEach(el=>{
   if(el._lottie){el._lottie.destroy();el._lottie=null;}
-  const img=document.createElement("img");
-  img.className="reel-symbol-image joker-symbol-image";
-  img.src="/api/gifts/model/resistance-dog/VPN.png?v=20261203";
-  img.alt="Resistance Dog VPN";
-  el.replaceWith(img);
+  const img=el._originalGiftImage;
+  if(img&&el.isConnected)el.replaceWith(img);
+  else el.remove();
  });
  document.querySelectorAll("img.joker-symbol-image").forEach(img=>{
   if(img._dogWinAnimation){img._dogWinAnimation.cancel();img._dogWinAnimation=null;}
  });
 }
 async function animateWinningGiftCells(grid,lines){
- // Play the original Telegram gift model only in winning cells containing the Dog Joker.
+ // Keep the square PNG visible until Lottie confirms that its animation has loaded.
  if(!window.lottie||!Array.isArray(grid)||!Array.isArray(lines))return;
- const targets=[];
  const paylines=[
-  [[0,0],[0,1],[0,2]],
-  [[1,0],[1,1],[1,2]],
-  [[2,0],[2,1],[2,2]],
-  [[0,0],[1,1],[2,2]],
-  [[2,0],[1,1],[0,2]]
+  [[0,0],[0,1],[0,2]],[[1,0],[1,1],[1,2]],[[2,0],[2,1],[2,2]],
+  [[0,0],[1,1],[2,2]],[[2,0],[1,1],[0,2]]
  ];
+ const targets=[];
  for(const line of lines){
   for(const [row,col] of paylines[line.id]||[]){
    if(grid[row]?.[col]!=="🃏")continue;
-   const cell=$("reel-"+col)?.children[16+row];
-   const img=cell?.querySelector("img.joker-symbol-image");
+   const img=$("reel-"+col)?.children[16+row]?.querySelector("img.joker-symbol-image");
    if(img)targets.push(img);
   }
  }
  for(const img of [...new Set(targets)]){
+  if(!img.isConnected)continue;
   const host=document.createElement("div");
   host.className="gift-lottie";
-  host.style.cssText="width:86%;height:86%;display:grid;place-items:center;overflow:visible";
-  img.replaceWith(host);
+  host.style.cssText="position:absolute;inset:7%;z-index:2;display:grid;place-items:center;overflow:visible;pointer-events:none";
+  const cell=img.closest(".reel-cell");
+  if(!cell)continue;
+  if(getComputedStyle(cell).position==="static")cell.style.position="relative";
+  host._originalGiftImage=img;
+  let settled=false;
+  const fail=()=>{
+   if(settled)return;
+   settled=true;
+   if(host._lottie){host._lottie.destroy();host._lottie=null;}
+   host.remove();
+   img.style.visibility="";
+  };
   try{
    const animation=window.lottie.loadAnimation({
     container:host,renderer:"svg",loop:true,autoplay:true,
     path:"/api/gifts/model/resistance-dog/VPN.json"
    });
    host._lottie=animation;
-   animation.addEventListener("data_failed",()=>{
-    if(host._lottie)host._lottie.destroy();
-    const fallback=document.createElement("img");
-    fallback.className="reel-symbol-image joker-symbol-image";
-    fallback.src="/api/gifts/model/resistance-dog/VPN.png?v=20261203";
-    fallback.alt="Resistance Dog VPN";
-    host.replaceWith(fallback);
-    fallback._dogWinAnimation=fallback.animate([
-     {transform:"scale(.9) rotate(-5deg)",filter:"drop-shadow(0 0 3px #36efff)"},
-     {transform:"scale(1.12) rotate(4deg)",filter:"drop-shadow(0 0 14px #36efff) drop-shadow(0 0 20px #bd55ff)"}
-    ],{duration:720,iterations:Infinity,direction:"alternate",easing:"ease-in-out"});
+   animation.addEventListener("DOMLoaded",()=>{
+    if(settled||!img.isConnected)return;
+    settled=true;
+    img.style.visibility="hidden";
+    cell.appendChild(host);
    });
-  }catch(error){
-   const fallback=document.createElement("img");
-   fallback.className="reel-symbol-image joker-symbol-image";
-   fallback.src="/api/gifts/model/resistance-dog/VPN.png?v=20261203";
-   fallback.alt="Resistance Dog VPN";
-   host.replaceWith(fallback);
-   fallback._dogWinAnimation=fallback.animate([
-    {transform:"scale(.9) rotate(-5deg)"},{transform:"scale(1.12) rotate(4deg)"}
-   ],{duration:720,iterations:Infinity,direction:"alternate"});
-  }
+   animation.addEventListener("data_failed",fail);
+   animation.addEventListener("error",fail);
+   // A failed or unsupported endpoint must never leave the reel without its artwork.
+   window.setTimeout(fail,5000);
+  }catch(error){fail();}
  }
 }
 function showWinningLines(lines){
