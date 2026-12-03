@@ -288,7 +288,7 @@ async function stopReel(strip,column){
 let redoVpnAnimationDataPromise=null;
 async function getRedoVpnAnimationData(){
  if(!redoVpnAnimationDataPromise){
-  redoVpnAnimationDataPromise=fetch("https://api.changes.tg/model/Resistance%20Dog/VPN.json")
+  redoVpnAnimationDataPromise=fetch("/api/gifts/model/Resistance%20Dog/VPN.json")
    .then(async response=>{
     if(!response.ok)throw new Error("GiftChanges document lookup failed: HTTP "+response.status);
     const data=await response.json();
