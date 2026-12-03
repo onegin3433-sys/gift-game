@@ -411,8 +411,21 @@ async function animateWinningGiftCells(grid,winningLines){
      started=true;
      const canvas=layer.querySelector("canvas");
      if(!canvas){restore();return;}
-     canvas.style.cssText="position:absolute!important;left:50%!important;top:50%!important;width:86%!important;height:86%!important;max-width:86%!important;max-height:86%!important;aspect-ratio:1/1!important;object-fit:contain!important;display:block!important;opacity:1!important;transform:translate(-50%,-50%)!important;";
-     if(img)img.hidden=true;
+     canvas.style.cssText="position:absolute!important;left:50%!important;top:50%!important;width:86%!important;height:86%!important;max-width:86%!important;max-height:86%!important;aspect-ratio:1/1!important;object-fit:contain!important;display:block!important;opacity:0!important;transition:opacity 90ms linear!important;transform:translate(-50%,-50%)!important;";
+     if(img){img.hidden=false;img.style.transition="opacity 90ms linear";img.style.opacity="1";}
+     let firstFrameShown=false;
+     player.on("frame",()=>{
+      if(firstFrameShown||restored||cell._redoAnimation!==handle)return;
+      firstFrameShown=true;
+      requestAnimationFrame(()=>requestAnimationFrame(()=>{
+       if(restored||cell._redoAnimation!==handle)return;
+       canvas.style.opacity="1";
+       if(img){
+        img.style.opacity="0";
+        window.setTimeout(()=>{if(!restored)img.hidden=true;},110);
+       }
+      }));
+     });
      player.play();
     });
     player.on("complete",restore);
