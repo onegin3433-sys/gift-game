@@ -20,8 +20,9 @@ button{border:0;border-radius:12px;padding:12px 22px;background:linear-gradient(
   report('JSON загружен: '+data.w+'×'+data.h+', '+data.layers.length+' слоёв, '+data.fr+' FPS, '+(data.op-data.ip)+' кадров. Создаю SVG…');
   const player=window.bodymovin||window.lottie;
   if(!player?.loadAnimation)throw new Error('Lottie player не найден');
-  const anim=player.loadAnimation({container:host,renderer:'canvas',loop:true,autoplay:true,animationData:data,rendererSettings:{preserveAspectRatio:'xMidYMid meet',progressiveLoad:false}});
-  let loaded=false;
+  const anim=player.loadAnimation({container:host,renderer:'canvas',loop:true,autoplay:false,animationData:data,rendererSettings:{preserveAspectRatio:'xMidYMid meet',clearCanvas:true,progressiveLoad:false}});
+  let loaded=false; const events=[];
+  ['config_ready','data_ready','DOMLoaded','data_failed','enterFrame','drawnFrame'].forEach(ev=>anim.addEventListener(ev,()=>{events.push(ev);if(events.length>30)events.shift()}));
   anim.addEventListener('DOMLoaded',()=>{
    loaded=true;
    const canvas=host.querySelector('canvas');
@@ -32,13 +33,12 @@ button{border:0;border-radius:12px;padding:12px 22px;background:linear-gradient(
   anim.addEventListener('data_failed',()=>report('ОШИБКА: Lottie data_failed'));
   anim.addEventListener('complete',()=>report('Цикл завершён'));
   setTimeout(()=>{
-   if(!loaded){
-    const canvas=host.querySelector('canvas');
-    report('DOMLoaded не получен. isLoaded='+anim.isLoaded+'; Canvas='+!!canvas+'; размер='+(canvas?.width||0)+'×'+(canvas?.height||0)+'; layers='+data.layers.length);
-    if(anim.isLoaded||canvas) { anim.goToAndPlay(0,true); report(status.textContent+'\nПринудительный запуск выполнен.'); }
-   }
-  },1800);
-  document.getElementById('restart').onclick=()=>{anim.goToAndPlay(0,true);report('Повторный запуск. Canvas='+!!host.querySelector('canvas'))};
+   const canvas=host.querySelector('canvas');
+   if(anim.isLoaded && !loaded){ anim.goToAndStop(90,true); anim.renderFrame(); }
+   let pixels='нет canvas'; try{const ctx=canvas.getContext('2d');const px=ctx.getImageData(0,0,canvas.width,canvas.height).data;let nonzero=0;for(let i=3;i<px.length;i+=4)if(px[i]>8)nonzero++;pixels='непрозрачных пикселей='+nonzero;}catch(e){pixels='pixel read error: '+e.message;}
+   report('События: '+events.join(', ')+'\\nDOMLoaded='+loaded+'; isLoaded='+anim.isLoaded+'; Canvas='+(!!canvas)+'; '+pixels+'\\nПроверочный кадр: 90/180');
+  },2200);
+  document.getElementById('restart').onclick=()=>{anim.goToAndPlay(0,true);report('Повторный запуск. Canvas='+!!host.querySelector('canvas')+'; events='+events.join(','))};
   window.redoTestAnimation=anim;
  }catch(error){report('ОШИБКА: '+(error.stack||error.message||error))}
 })();
