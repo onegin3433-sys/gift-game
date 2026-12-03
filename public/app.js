@@ -237,7 +237,7 @@ async function init(){
 function randomSymbol(){return symbols[Math.floor(Math.random()*symbols.length)];}
 function symbolHTML(symbol){
  const key=String(symbol??"").replace(/\\uFE0F/g,"").trim();
- if(key==="🃏")return '<img class="reel-symbol-image joker-symbol-image" src="/api/gifts/model/resistance-dog/VPN.png?v=20261203" alt="Resistance Dog VPN">';
+ if(key==="🃏")return '<img class="reel-symbol-image joker-symbol-image" src="/redo-mascot.webp?v=20261203-2" alt="Resistance Dog VPN">';
  return key;
 }
 function cellsHTML(items){
