@@ -290,8 +290,8 @@ async function loadRedoAnimationData(){
  if(!redoAnimationDataPromise){
   redoAnimationDataPromise=(async()=>{
    const urls=[
-    "https://api.changes.tg/model/resistance-dog/VPN.tgs",
-    "https://api.changes.tg/model/resistance-dog/VPN.json"
+    "https://api.changes.tg/model/Resistance%20Dog/VPN.tgs",
+    "https://api.changes.tg/model/Resistance%20Dog/VPN.json"
    ];
    let lastError;
    for(const url of urls){
