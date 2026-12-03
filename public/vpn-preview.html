@@ -22,11 +22,11 @@ h1{font-size:18px;letter-spacing:2px;margin:0 0 18px}
 (async()=>{
  const status=document.getElementById('status');
  try{
-  if(!window.lottie) throw new Error('Lottie player is unavailable (window.lottie is missing)');
+  if(!window.bodymovin) throw new Error('Lottie player is unavailable (window.bodymovin is missing)');
   const response=await fetch('/redo-animation.json?v=original-vpn-20261203-8',{cache:'no-store'});
   if(!response.ok) throw new Error('Animation file HTTP '+response.status);
   const data=await response.json();
-  const anim=window.lottie.loadAnimation({container:document.getElementById('stage'),renderer:'svg',loop:true,autoplay:true,animationData:data,rendererSettings:{preserveAspectRatio:'xMidYMid meet',progressiveLoad:false,hideOnTransparent:true}});
+  const anim=window.bodymovin.loadAnimation({container:document.getElementById('stage'),renderer:'svg',loop:true,autoplay:true,animationData:data,rendererSettings:{preserveAspectRatio:'xMidYMid meet',progressiveLoad:false,hideOnTransparent:true}});
   anim.addEventListener('DOMLoaded',()=>{status.textContent='ОРИГИНАЛЬНАЯ АНИМАЦИЯ TELEGRAM · VPN';});
   anim.addEventListener('data_failed',()=>{status.textContent='НЕ УДАЛОСЬ ПРОЧИТАТЬ АНИМАЦИЮ';});
  }catch(e){status.textContent='ОШИБКА: '+e.message;}
