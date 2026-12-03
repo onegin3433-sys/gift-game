@@ -291,123 +291,108 @@ async function stopReel(strip,column){
  strip.style.transition="";
  vibrate(14);
 }
+// One isolated Resistance Dog animation controller.
 let redoVpnAnimationDataPromise=null;
+let redoLottiePlayerPromise=null;
+async function getRedoLottiePlayer(){
+ const current=window.bodymovin||window.lottie;
+ if(current?.loadAnimation)return current;
+ if(!redoLottiePlayerPromise){
+  redoLottiePlayerPromise=new Promise((resolve,reject)=>{
+   const script=document.createElement("script");
+   script.src="/lottie.min.js?v=redo-clean-player-1";
+   script.onload=()=>{
+    const api=window.bodymovin||window.lottie;
+    api?.loadAnimation?resolve(api):reject(new Error("Lottie API not initialized"));
+   };
+   script.onerror=()=>reject(new Error("Could not load Lottie player"));
+   document.head.appendChild(script);
+  }).catch(error=>{redoLottiePlayerPromise=null;throw error;});
+ }
+ return redoLottiePlayerPromise;
+}
 async function getRedoVpnAnimationData(){
  if(!redoVpnAnimationDataPromise){
-  redoVpnAnimationDataPromise=fetch("/redo-animation.json?v=original-vpn-20261203-8")
+  redoVpnAnimationDataPromise=fetch("/redo-animation.json?v=redo-clean-animation-1",{cache:"force-cache"})
    .then(async response=>{
-    if(!response.ok)throw new Error("GiftChanges document lookup failed: HTTP "+response.status);
+    if(!response.ok)throw new Error("Animation file HTTP "+response.status);
     const data=await response.json();
-    if(!data||!Array.isArray(data.layers))throw new Error("GiftChanges returned no Lottie layers");
+    if(!Array.isArray(data?.layers)||!data.layers.length)throw new Error("Animation file has no layers");
     return data;
-   });
+   }).catch(error=>{redoVpnAnimationDataPromise=null;throw error;});
  }
  return redoVpnAnimationDataPromise;
 }
 function stopGiftAnimations(){
- document.querySelectorAll(".reel-cell.dog-win-cell").forEach(cell=>{
-  const animation=cell._redoVpnAnimation;
-  if(animation){try{animation.destroy();}catch{}cell._redoVpnAnimation=null;}
-  cell.querySelector(".redo-lottie")?.remove();
+ document.querySelectorAll(".reel-cell.redo-animation-active").forEach(cell=>{
+  try{cell._redoAnimation?.destroy();}catch{}
+  cell._redoAnimation=null;
+  cell.querySelector(".redo-animation-layer")?.remove();
+  cell.classList.remove("redo-animation-active");
   const img=cell.querySelector("img.joker-symbol-image");
   if(img)img.hidden=false;
-  cell.classList.remove("dog-win-cell");
  });
-}
-function getLottieApi(){
- return window.bodymovin||window.lottie||null;
-}
-async function ensureLottiePlayer(){
- let api=getLottieApi();
- if(api?.loadAnimation)return api;
- // Never wait on an existing script's load event: it may have fired before
- // this function runs. If the global is absent, execute a fresh script load.
- await new Promise((resolve,reject)=>{
-  const script=document.createElement("script");
-  script.src="/lottie.min.js?v=local-lottie-retry-20261203-1";
-  script.dataset.localLottie="1";
-  const timer=window.setTimeout(()=>reject(new Error("Timed out loading local Bodymovin player")),8000);
-  script.onload=()=>{window.clearTimeout(timer);resolve();};
-  script.onerror=()=>{window.clearTimeout(timer);reject(new Error("Local Bodymovin player failed to load"));};
-  document.head.appendChild(script);
- });
- api=getLottieApi();
- if(!api?.loadAnimation)throw new Error("Bodymovin player did not initialize (window.bodymovin/window.lottie missing)");
- return api;
 }
 async function animateWinningGiftCells(grid,winningLines){
  const paylines=[
   [[0,0],[0,1],[0,2]],[[1,0],[1,1],[1,2]],[[2,0],[2,1],[2,2]],
   [[0,0],[1,1],[2,2]],[[2,0],[1,1],[0,2]]
  ];
- const positions=new Set();
+ const jokerCells=new Set();
  for(const line of winningLines||[]){
   const coords=paylines[Number(line.id)];
   if(!coords)continue;
   for(const [row,col] of coords){
-   if(String(grid?.[row]?.[col]??"").replace(/\uFE0F/g,"").trim()==="🃏")positions.add(row+":"+col);
+   if(String(grid?.[row]?.[col]??"").replace(/\uFE0F/g,"").trim()==="🃏")jokerCells.add(row+":"+col);
   }
  }
- const cells=[...positions].map(key=>{
-  const [row,col]=key.split(":").map(Number);
-  return $("reel-"+col)?.children[row]||null;
- }).filter(Boolean);
- if(!cells.length)return;
- let playerApi,animationData;
+ if(!jokerCells.size)return;
  try{
-  playerApi=await ensureLottiePlayer();
-  animationData=await getRedoVpnAnimationData();
- }catch(error){console.error("Original Resistance Dog VPN animation unavailable:",error);return;}
- await Promise.all(cells.map(cell=>new Promise(resolve=>{
-  if(cell._redoVpnAnimation){try{cell._redoVpnAnimation.destroy();}catch{}}
-  cell.classList.add("dog-win-cell");
-  cell.style.position="relative";
-  // Keep the static Joker visible underneath as a safety fallback.
-  // Some Telegram WebViews fail to paint Lottie SVGs; never leave an empty cell.
-  const player=document.createElement("span");
-  player.className="redo-lottie";
-  player.setAttribute("aria-hidden","true");
-  player.style.cssText="position:absolute!important;z-index:20!important;inset:0!important;width:100%!important;height:100%!important;display:block!important;overflow:visible!important;pointer-events:none!important;background:transparent!important;";
-  cell.appendChild(player);
-  let settled=false;
-  const finish=()=>{
-   if(settled)return;
-   settled=true;
-   const animation=cell._redoVpnAnimation;
-   if(animation){try{animation.destroy();}catch{}cell._redoVpnAnimation=null;}
-   player.remove();
-   const fallback=cell.querySelector("img.joker-symbol-image");
-   if(fallback)fallback.hidden=false;
-   cell.classList.remove("dog-win-cell");
-   resolve();
-  };
-  try{
-   const animation=playerApi.loadAnimation({
-    container:player,
-    renderer:"canvas",
-    loop:false,
-    autoplay:true,
-    animationData,
-    rendererSettings:{clearCanvas:true,progressiveLoad:false,preserveAspectRatio:"xMidYMid meet"}
-   });
-   cell._redoVpnAnimation=animation;
-   animation.addEventListener("DOMLoaded",()=>{
-    const canvas=player.querySelector("canvas");
-    if(!canvas){
-     console.error("Original Resistance Dog VPN animation produced no canvas");
-     finish();
-     return;
-    }
-    canvas.style.display="block";
-    canvas.style.width="100%";
-    canvas.style.height="100%";
-    console.info("Original Resistance Dog VPN canvas animation loaded");
-   });
-   animation.addEventListener("complete",finish);
-   animation.addEventListener("data_failed",()=>{console.error("Original Resistance Dog VPN animation data failed");finish();});
-   window.setTimeout(finish,4500);
-  }catch(error){console.error("Original Resistance Dog VPN animation render failed:",error);finish();}
- })));
+  const [player,data]=await Promise.all([getRedoLottiePlayer(),getRedoVpnAnimationData()]);
+  for(const key of jokerCells){
+   const [row,col]=key.split(":").map(Number);
+   const cell=$("reel-"+col)?.children[row];
+   if(!cell)continue;
+   const layer=document.createElement("span");
+   layer.className="redo-animation-layer";
+   layer.setAttribute("aria-hidden","true");
+   layer.style.cssText="position:absolute;inset:0;width:100%;height:100%;z-index:10;display:block;overflow:hidden;pointer-events:none;";
+   cell.style.position="relative";
+   cell.appendChild(layer);
+   cell.classList.add("redo-animation-active");
+   const img=cell.querySelector("img.joker-symbol-image");
+   if(img)img.hidden=true;
+   let animation;
+   try{
+    animation=player.loadAnimation({container:layer,renderer:"svg",loop:false,autoplay:true,animationData:data,rendererSettings:{preserveAspectRatio:"xMidYMid meet",progressiveLoad:false}});
+    cell._redoAnimation=animation;
+    animation.addEventListener("complete",()=>{
+     if(cell._redoAnimation!==animation)return;
+     try{animation.destroy();}catch{}
+     cell._redoAnimation=null;
+     layer.remove();
+     cell.classList.remove("redo-animation-active");
+     if(img)img.hidden=false;
+    });
+    animation.addEventListener("data_failed",()=>{
+     try{animation.destroy();}catch{}
+     cell._redoAnimation=null;
+     layer.remove();
+     cell.classList.remove("redo-animation-active");
+     if(img)img.hidden=false;
+     console.error("Resistance Dog animation data_failed");
+    });
+   }catch(error){
+    layer.remove();cell.classList.remove("redo-animation-active");
+    if(img)img.hidden=false;
+    throw error;
+   }
+  }
+ }catch(error){
+  stopGiftAnimations();
+  console.error("Resistance Dog animation failed:",error);
+  toast("Не удалось запустить анимацию Joker: "+(error.message||"ошибка"));
+ }
 }
 function showWinningLines(lines){
  stopGiftAnimations();
@@ -426,7 +411,7 @@ function showWinningLines(lines){
   document.querySelector('.payline[data-line="'+line.id+'"]')?.classList.add("won","pulse");
   for(const [row,col] of cells){
    const strip=$("reel-"+col);
-   strip?.children[16+row]?.classList.add("winning-cell");
+   strip?.children[row]?.classList.add("winning-cell");
   }
  }
 }
