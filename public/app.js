@@ -281,6 +281,12 @@ async function stopReel(strip,column){
  strip.style.transition="transform "+duration+"ms cubic-bezier(.12,.72,.12,1)";
  strip.style.transform="translate3d(0,"+(-16*cellHeight)+"px,0)";
  await wait(duration+80);
+ // Commit the three server-result symbols as the reel's real DOM children.
+ // This removes the 16-cell animation runway so later effects address rows 0..2.
+ strip.style.transition="none";
+ strip.style.transform="translate3d(0,0,0)";
+ strip.innerHTML=cellsHTML(column);
+ void strip.offsetHeight;
  strip.classList.remove("stopping");
  strip.style.transition="";
  vibrate(14);
@@ -348,7 +354,7 @@ async function animateWinningGiftCells(grid,winningLines){
  }
  const cells=[...positions].map(key=>{
   const [row,col]=key.split(":").map(Number);
-  return $("reel-"+col)?.children[16+row]||null;
+  return $("reel-"+col)?.children[row]||null;
  }).filter(Boolean);
  if(!cells.length)return;
  let playerApi,animationData;
