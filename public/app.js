@@ -336,56 +336,35 @@ function animateDogFallback(img){
   {transform:"translateY(0) scale(1.02) rotate(-2deg)",filter:"brightness(1.12) drop-shadow(0 0 8px #bd55ff)"}
  ],{duration:720,iterations:Infinity,direction:"alternate",easing:"ease-in-out"});
 }
-async function animateWinningGiftCells(grid,lines){
- if(!Array.isArray(grid)||!Array.isArray(lines))return;
- const paylines=[
-  [[0,0],[0,1],[0,2]],[[1,0],[1,1],[1,2]],[[2,0],[2,1],[2,2]],
-  [[0,0],[1,1],[2,2]],[[2,0],[1,1],[0,2]]
- ];
- const targets=[];
- for(const line of lines){
-  for(const [row,col] of paylines[line.id]||[]){
-   if(grid[row]?.[col]!=="🃏")continue;
-   const img=$("reel-"+col)?.children[16+row]?.querySelector("img.joker-symbol-image");
-   if(img)targets.push(img);
-  }
- }
- const unique=[...new Set(targets)];
- if(!unique.length)return;
- const lottie=await ensureDogLottie();
- for(const img of unique){
+async function animateWinningGiftCells(){
+ // Select the actual visible winning Dog cells after showWinningLines has marked them.
+ const imgs=[...document.querySelectorAll(".reel-cell.winning-cell img.joker-symbol-image")];
+ for(const img of imgs){
   if(!img.isConnected)continue;
-  if(!lottie){animateDogFallback(img);continue;}
-  const cell=img.closest(".reel-cell");
-  if(!cell){animateDogFallback(img);continue;}
-  const host=document.createElement("div");
-  host.className="gift-lottie";
-  host.style.cssText="position:absolute;inset:7%;z-index:2;display:grid;place-items:center;overflow:visible;pointer-events:none";
-  if(getComputedStyle(cell).position==="static")cell.style.position="relative";
-  host._originalGiftImage=img;
-  let loaded=false;
-  const fallback=()=>{
-   if(host._lottie){host._lottie.destroy();host._lottie=null;}
-   host.remove();
-   img.style.visibility="";
-   animateDogFallback(img);
-  };
+  if(img._dogWinAnimation)img._dogWinAnimation.cancel();
+  // Start visible motion immediately; do not wait for a remote animation asset.
+  img._dogWinAnimation=img.animate([
+   {transform:"translate3d(0,0,0) scale(.88) rotate(-6deg)",filter:"brightness(1) drop-shadow(0 0 3px #36efff)"},
+   {transform:"translate3d(0,-8%,0) scale(1.16) rotate(6deg)",filter:"brightness(1.5) drop-shadow(0 0 14px #36efff) drop-shadow(0 0 22px #bd55ff)"},
+   {transform:"translate3d(0,0,0) scale(1.02) rotate(-3deg)",filter:"brightness(1.15) drop-shadow(0 0 9px #bd55ff)"}
+  ],{duration:680,iterations:Infinity,direction:"alternate",easing:"ease-in-out",fill:"both"});
+  // Try the original animated model as an overlay; keep the animated PNG visible underneath.
   try{
-   const animation=lottie.loadAnimation({
-    container:host,renderer:"svg",loop:true,autoplay:true,
-    path:"/api/gifts/model/resistance-dog/VPN.json"
-   });
+   const lottie=await ensureDogLottie();
+   if(!lottie||!img.isConnected)continue;
+   const cell=img.closest(".reel-cell");
+   if(!cell)continue;
+   const host=document.createElement("div");
+   host.className="gift-lottie";
+   host.style.cssText="position:absolute;inset:5%;z-index:7;display:grid;place-items:center;overflow:visible;pointer-events:none";
+   if(getComputedStyle(cell).position==="static")cell.style.position="relative";
+   const animation=lottie.loadAnimation({container:host,renderer:"svg",loop:true,autoplay:true,path:"/api/gifts/model/resistance-dog/VPN.json"});
    host._lottie=animation;
-   animation.addEventListener("DOMLoaded",()=>{
-    if(loaded||!img.isConnected)return;
-    loaded=true;
-    img.style.visibility="hidden";
-    cell.appendChild(host);
-   });
-   animation.addEventListener("data_failed",fallback);
-   animation.addEventListener("error",fallback);
-   window.setTimeout(()=>{if(!loaded)fallback();},7000);
-  }catch(error){fallback();}
+   animation.addEventListener("DOMLoaded",()=>{if(img.isConnected)cell.appendChild(host);});
+   animation.addEventListener("data_failed",()=>{if(host._lottie)host._lottie.destroy();host.remove();});
+   animation.addEventListener("error",()=>{if(host._lottie)host._lottie.destroy();host.remove();});
+   window.setTimeout(()=>{if(!host.isConnected&&host._lottie){host._lottie.destroy();host._lottie=null;}},7000);
+  }catch(error){/* The visible Web Animations fallback is already running. */}
  }
 }
 function showWinningLines(lines){
@@ -434,7 +413,7 @@ $("spin").addEventListener("click",async()=>{
   }
   stopSpinSound();
   showWinningLines(data.winningLines);
-  await animateWinningGiftCells(data.grid,data.winningLines);
+  await animateWinningGiftCells();
   spins=data.spins;points=data.points;
   if(data.winningLines?.length){
    if(soundEnabled)winSound();
