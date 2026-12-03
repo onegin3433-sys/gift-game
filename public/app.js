@@ -292,7 +292,7 @@ async function loadRedoAnimationData(){
    const response=await fetch("/redo-animation.json?v=original-redo-1",{cache:"force-cache"});
    if(!response.ok)throw new Error("Local Redo animation HTTP "+response.status);
    const animation=await response.json();
-   if(!animation||!Array.isArray(animation.layers)||animation.layers.length===0)throw new Error("Invalid local Redo Lottie JSON");
+   if(!animation||!Array.isArray(animation.layers)||animation.layers.length===0||!animation.v||!Number.isFinite(animation.fr)||!Number.isFinite(animation.ip)||!Number.isFinite(animation.op)||!Number.isFinite(animation.w)||!Number.isFinite(animation.h))throw new Error("Invalid local Redo Lottie JSON: required animation metadata is missing");
    return animation;
   })().catch(error=>{redoAnimationDataPromise=null;throw error;});
  }
@@ -307,7 +307,7 @@ function stopGiftAnimations(){
  document.querySelectorAll("img.joker-symbol-image").forEach(img=>{img.hidden=false;});
 }
 async function animateWinningGiftCells(){
- const imgs=[...document.querySelectorAll(".reels .reel-cell img.joker-symbol-image")];
+ const imgs=[...document.querySelectorAll(".reels .reel-cell.winning-cell img.joker-symbol-image")];
  if(!imgs.length)return;
  let animationData;
  try{
