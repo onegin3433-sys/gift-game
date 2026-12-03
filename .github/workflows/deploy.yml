@@ -42,9 +42,9 @@ jobs:
           jq -r '.result.stickers | to_entries[] | [.key,.value.file_id] | @tsv' /tmp/redo-sticker-set.json > /tmp/redo-sticker-list.tsv
           while read -r index file_id; do
             printf -v name "redo-%03d.tgs" "$index"
-            curl --fail --silent --show-error --get "https://api.telegram.org/bot${BOT_TOKEN}/getFile" --data-urlencode "file_id=${file_id}" -o /tmp/redo-file.json
+            curl --fail --silent --show-error --retry 6 --retry-all-errors --retry-delay 2 --connect-timeout 15 --max-time 45 --get "https://api.telegram.org/bot${BOT_TOKEN}/getFile" --data-urlencode "file_id=${file_id}" -o /tmp/redo-file.json
             file_path="$(jq -er '.result.file_path' /tmp/redo-file.json)"
-            curl --fail --location --silent --show-error "https://api.telegram.org/file/bot${BOT_TOKEN}/${file_path}" -o "/tmp/redo-stickers/${name}"
+            curl --fail --location --silent --show-error --retry 6 --retry-all-errors --retry-delay 2 --connect-timeout 15 --max-time 90 "https://api.telegram.org/file/bot${BOT_TOKEN}/${file_path}" -o "/tmp/redo-stickers/${name}"
             gzip -t "/tmp/redo-stickers/${name}"
             gzip -dc "/tmp/redo-stickers/${name}" > "/tmp/redo-stickers/${name%.tgs}.json"
           done < /tmp/redo-sticker-list.tsv
