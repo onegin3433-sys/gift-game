@@ -324,11 +324,20 @@ async function animateWinningGiftCells(){
   pulse.appendChild(holder);
   try{
    const player=window.lottie.loadAnimation({
-    container:holder,renderer:"svg",loop:true,autoplay:true,animationData
+    container:holder,renderer:"canvas",loop:true,autoplay:true,animationData,
+    rendererSettings:{clearCanvas:true,progressiveLoad:false,preserveAspectRatio:"xMidYMid meet"}
    });
    holder._redoAnimation=player;
-   player.addEventListener("DOMLoaded",()=>{img.hidden=true;});
-   player.addEventListener("data_failed",()=>{player.destroy();holder.remove();img.hidden=false;});
+   img.hidden=true;
+   player.addEventListener("data_failed",()=>{
+    player.destroy();holder.remove();img.hidden=false;
+    console.error("Redo VPN Lottie data_failed");
+   });
+   player.addEventListener("DOMLoaded",()=>{console.info("Redo VPN animation rendered");});
+   player.addEventListener("error",event=>{
+    console.error("Redo VPN Lottie render error",event);
+    player.destroy();holder.remove();img.hidden=false;
+   });
   }catch(error){holder.remove();console.warn("Redo animation render:",error);}
  }
 }
