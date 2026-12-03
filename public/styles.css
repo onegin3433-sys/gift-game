@@ -1136,3 +1136,14 @@ body{background:radial-gradient(ellipse at 50% 0%,#211536 0%,#080611 72%)!import
  background:transparent!important;box-shadow:none!important;
  z-index:4!important;pointer-events:none!important;
 }
+
+
+/* Hide the still Vapurr artwork while its animated gift layer is playing. */
+.reels .reel-cell.vapurr-animation-active img.vapurr-symbol-image{
+ opacity:0!important;
+ visibility:hidden!important;
+}
+.reels .reel-cell img.vapurr-animation-layer{
+ opacity:1!important;
+ visibility:visible!important;
+}
