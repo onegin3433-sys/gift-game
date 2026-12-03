@@ -366,41 +366,43 @@ async function animateWinningGiftCells(grid,winningLines){
    cell.appendChild(layer);
    cell.classList.add("redo-animation-active");
    const img=cell.querySelector("img.joker-symbol-image");
-   if(img)img.hidden=true;
-   let animation;
+   let animation,restored=false;
+   const restore=()=>{
+    if(restored)return;
+    restored=true;
+    if(cell._redoFallbackTimer){clearTimeout(cell._redoFallbackTimer);cell._redoFallbackTimer=null;}
+    try{animation?.destroy();}catch{}
+    cell._redoAnimation=null;
+    layer.remove();
+    cell.classList.remove("redo-animation-active");
+    if(img)img.hidden=false;
+   };
+   // Keep the original Joker visible until Lottie has actually rendered an SVG.
+   cell._redoFallbackTimer=window.setTimeout(()=>{
+    console.error("Resistance Dog animation timed out; restoring Joker");
+    restore();
+   },5000);
    try{
-    animation=player.loadAnimation({container:layer,renderer:"svg",loop:false,autoplay:true,animationData:data,rendererSettings:{preserveAspectRatio:"xMidYMid meet",progressiveLoad:false}});
+    animation=player.loadAnimation({container:layer,renderer:"svg",loop:false,autoplay:false,animationData:data,rendererSettings:{preserveAspectRatio:"xMidYMid meet",progressiveLoad:false}});
     cell._redoAnimation=animation;
     animation.addEventListener("DOMLoaded",()=>{
-     if(cell._redoAnimation!==animation)return;
+     if(cell._redoAnimation!==animation||restored)return;
      const svg=layer.querySelector("svg");
-     if(svg){
-      svg.style.width="100%";
-      svg.style.height="100%";
-      svg.style.display="block";
-      svg.setAttribute("preserveAspectRatio","xMidYMid meet");
-     }
-     try{animation.goToAndPlay(0,true);}catch(error){console.error("Could not start Resistance Dog timeline:",error);}
+     if(!svg){restore();return;}
+     svg.style.width="100%";
+     svg.style.height="100%";
+     svg.style.display="block";
+     svg.setAttribute("preserveAspectRatio","xMidYMid meet");
+     if(img)img.hidden=true;
+     try{animation.goToAndPlay(0,true);}catch(error){console.error("Could not start Resistance Dog timeline:",error);restore();}
     });
-    animation.addEventListener("complete",()=>{
-     if(cell._redoAnimation!==animation)return;
-     try{animation.destroy();}catch{}
-     cell._redoAnimation=null;
-     layer.remove();
-     cell.classList.remove("redo-animation-active");
-     if(img)img.hidden=false;
-    });
+    animation.addEventListener("complete",restore);
     animation.addEventListener("data_failed",()=>{
-     try{animation.destroy();}catch{}
-     cell._redoAnimation=null;
-     layer.remove();
-     cell.classList.remove("redo-animation-active");
-     if(img)img.hidden=false;
      console.error("Resistance Dog animation data_failed");
+     restore();
     });
    }catch(error){
-    layer.remove();cell.classList.remove("redo-animation-active");
-    if(img)img.hidden=false;
+    restore();
     throw error;
    }
   }
