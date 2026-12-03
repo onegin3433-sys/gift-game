@@ -403,7 +403,13 @@ async function animateWinningGiftCells(grid,winningLines){
    try{
     animation=player.loadAnimation({container:layer,renderer:"svg",loop:false,autoplay:false,animationData:data,rendererSettings:{preserveAspectRatio:"xMidYMid meet",progressiveLoad:false}});
     cell._redoAnimation=animation;
-    animation.addEventListener("DOMLoaded",()=>{
+    jokerDebug("Lottie loadAnimation вернул объект; жду отрисовку");
+    let domLoadedSeen=false;
+    const eventLog=eventName=>{if(cell._redoAnimation===animation&&!restored)jokerDebug("событие Lottie: "+eventName);};
+    animation.addEventListener("config_ready",()=>eventLog("config_ready"));
+    animation.addEventListener("data_ready",()=>eventLog("data_ready"));
+    animation.addEventListener("loaded_images",()=>eventLog("loaded_images"));
+    animation.addEventListener("DOMLoaded",()=>{domLoadedSeen=true;
      if(cell._redoAnimation!==animation||restored)return;
      const svg=layer.querySelector("svg");
      if(!svg){jokerDebug("Lottie DOMLoaded, но SVG не создан");restore();return;}
@@ -415,6 +421,12 @@ async function animateWinningGiftCells(grid,winningLines){
      jokerDebug("SVG создан; запускаю оригинальную анимацию");
      try{animation.goToAndPlay(0,true);}catch(error){console.error("Could not start Resistance Dog timeline:",error);jokerDebug("ошибка запуска: "+(error.message||error));restore();}
     });
+    window.setTimeout(()=>{
+     if(cell._redoAnimation!==animation||restored||domLoadedSeen)return;
+     const svgCount=layer.querySelectorAll("svg").length;
+     jokerDebug("нет DOMLoaded за 1,5 с; SVG в контейнере: "+svgCount+"; isLoaded="+String(animation.isLoaded));
+     console.warn("Lottie DOMLoaded timeout",{svgCount,isLoaded:animation.isLoaded,containerSize:layer.getBoundingClientRect().toJSON()});
+    },1500);
     animation.addEventListener("complete",()=>{jokerDebug("анимация завершилась; возвращаю скин");restore();});
     animation.addEventListener("data_failed",()=>{
      console.error("Resistance Dog animation data_failed");
