@@ -1,0 +1,61 @@
+name: Verify original Redo TGS animation
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "preview-src/**"
+      - "scripts/test-vpn-preview.mjs"
+      - "vite.tlottie.config.mjs"
+      - "package.json"
+      - "package-lock.json"
+      - ".github/workflows/test-tgs.yml"
+
+concurrency:
+  group: gift-game-tgs-test
+  cancel-in-progress: true
+
+jobs:
+  verify-tgs:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Setup Node
+        uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Download the exact animation currently deployed
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 5 --retry-all-errors --retry-delay 2 \
+            --connect-timeout 15 --max-time 90 \
+            https://gift-game.onegin343.workers.dev/redo-animation.json \
+            --output public/redo-animation.json
+          test -s public/redo-animation.json
+          node --input-type=module -e "const a=JSON.parse(await (await import('node:fs/promises')).readFile('public/redo-animation.json','utf8')); if(!a.layers?.length) throw new Error('Animation has no layers'); console.log('Animation loaded:', a.layers.length, 'layers,', a.fr, 'fps')"
+
+      - name: Build Telegram TGS preview
+        run: npm run build:vpn-preview
+
+      - name: Install Chromium for isolated visual test
+        run: npx playwright install --with-deps chromium
+
+      - name: Verify that original animation really draws frames
+        run: npm run test:vpn-preview
+
+      - name: Save rendered preview screenshot
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: original-redo-tgs-preview
+          path: vpn-preview-smoke.png
+          if-no-files-found: ignore
+          retention-days: 3
