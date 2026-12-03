@@ -237,7 +237,7 @@ async function init(){
 function randomSymbol(){return symbols[Math.floor(Math.random()*symbols.length)];}
 function symbolHTML(symbol){
  const key=String(symbol??"").replace(/\\uFE0F/g,"").trim();
- if(key==="🃏")return '<img class="reel-symbol-image joker-symbol-image" src="https://api.changes.tg/document/5354965585430097815.png" alt="Resistance Dog VPN">';
+ if(key==="🃏")return '<img class="reel-symbol-image joker-symbol-image" src="https://api.changes.tg/model/Resistance%20Dog/VPN.png" alt="Resistance Dog VPN">';
  return key;
 }
 function cellsHTML(items){
@@ -288,7 +288,7 @@ async function stopReel(strip,column){
 let redoVpnAnimationDataPromise=null;
 async function getRedoVpnAnimationData(){
  if(!redoVpnAnimationDataPromise){
-  redoVpnAnimationDataPromise=fetch("https://api.changes.tg/document/5354965585430097815.json")
+  redoVpnAnimationDataPromise=fetch("https://api.changes.tg/model/Resistance%20Dog/VPN.json")
    .then(async response=>{
     if(!response.ok)throw new Error("GiftChanges document lookup failed: HTTP "+response.status);
     const data=await response.json();
