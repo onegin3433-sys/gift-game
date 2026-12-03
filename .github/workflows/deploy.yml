@@ -59,6 +59,25 @@ jobs:
           console.log('Validated Redo animation: model=' + model.name + ', layers=' + animation.layers.length + ', bytes=' + (await fs.stat('public/redo-animation.json')).size);
           NODE
 
+      - name: Inspect original animation structure
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs/promises';
+          const a = JSON.parse(await fs.readFile('public/redo-animation.json', 'utf8'));
+          const assets = (a.assets || []).map(x => ({id:x.id, w:x.w, h:x.h, p:x.p, embedded:!!x.p?.startsWith('data:'), layers:x.layers?.length||0}));
+          const types = {};
+          for (const layer of a.layers || []) types[layer.ty] = (types[layer.ty] || 0) + 1;
+          console.log(JSON.stringify({version:a.v, frameRate:a.fr, inPoint:a.ip, outPoint:a.op, width:a.w, height:a.h, layerCount:a.layers?.length, layerTypes:types, assetCount:assets.length, assets}, null, 2));
+          NODE
+
+      - name: Save original animation diagnostic artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: original-vpn-animation-diagnostic
+          path: public/redo-animation.json
+          if-no-files-found: error
+          retention-days: 2
+
       - name: Validate frontend JavaScript
         run: node --check public/app.js
 
