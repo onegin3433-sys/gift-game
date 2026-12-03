@@ -20,6 +20,9 @@ jobs:
       - name: Install dependencies
         run: npm install
 
+      - name: Build Telegram TGS preview player
+        run: npm run build:vpn-preview
+
       - name: Inspect official Redo Telegram sticker pack
         env:
           BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
