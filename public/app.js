@@ -291,42 +291,26 @@ async function stopReel(strip,column){
  strip.style.transition="";
  vibrate(14);
 }
-// One isolated Resistance Dog animation controller.
-let redoVpnAnimationDataPromise=null;
-let redoLottiePlayerPromise=null;
-async function getRedoLottiePlayer(){
- const current=window.bodymovin||window.lottie;
- if(current?.loadAnimation)return current;
- if(!redoLottiePlayerPromise){
-  redoLottiePlayerPromise=new Promise((resolve,reject)=>{
+// Telegram TGS renderer — Bodymovin cannot render this Telegram sticker.
+let redoTgsPlayerPromise=null;
+function getRedoTgsPlayer(){
+ if(window.createGiftTgsPlayer)return Promise.resolve(window.createGiftTgsPlayer);
+ if(!redoTgsPlayerPromise){
+  redoTgsPlayerPromise=new Promise((resolve,reject)=>{
    const script=document.createElement("script");
-   script.src="/lottie.min.js?v=redo-clean-player-1";
-   script.onload=()=>{
-    const api=window.bodymovin||window.lottie;
-    api?.loadAnimation?resolve(api):reject(new Error("Lottie API not initialized"));
-   };
-   script.onerror=()=>reject(new Error("Could not load Lottie player"));
+   script.type="module";
+   script.src="/tlottie-runtime/tlottie-runtime.js?v=redo-tgs-runtime-1";
+   script.onload=()=>typeof window.createGiftTgsPlayer==="function"?resolve(window.createGiftTgsPlayer):reject(new Error("TGS renderer API missing"));
+   script.onerror=()=>reject(new Error("Could not load Telegram TGS renderer"));
    document.head.appendChild(script);
-  }).catch(error=>{redoLottiePlayerPromise=null;throw error;});
+  }).catch(error=>{redoTgsPlayerPromise=null;throw error;});
  }
- return redoLottiePlayerPromise;
-}
-async function getRedoVpnAnimationData(){
- if(!redoVpnAnimationDataPromise){
-  redoVpnAnimationDataPromise=fetch("/redo-animation.json?v=redo-clean-animation-1",{cache:"force-cache"})
-   .then(async response=>{
-    if(!response.ok)throw new Error("Animation file HTTP "+response.status);
-    const data=await response.json();
-    if(!Array.isArray(data?.layers)||!data.layers.length)throw new Error("Animation file has no layers");
-    return data;
-   }).catch(error=>{redoVpnAnimationDataPromise=null;throw error;});
- }
- return redoVpnAnimationDataPromise;
+ return redoTgsPlayerPromise;
 }
 function stopGiftAnimations(){
  document.querySelectorAll(".reel-cell.redo-animation-active").forEach(cell=>{
   if(cell._redoFallbackTimer){clearTimeout(cell._redoFallbackTimer);cell._redoFallbackTimer=null;}
-  try{cell._redoAnimation?.destroy();}catch{}
+  try{cell._redoAnimation?.destroy?.();}catch{}
   cell._redoAnimation=null;
   cell.querySelector(".redo-animation-layer")?.remove();
   cell.classList.remove("redo-animation-active");
@@ -360,26 +344,17 @@ async function animateWinningGiftCells(grid,winningLines){
    if(String(grid?.[row]?.[col]??"").replace(/\uFE0F/g,"").trim()==="🃏")jokerCells.add(row+":"+col);
   }
  }
- if(!jokerCells.size){
-  const summary=(winningLines||[]).map(line=>"line "+line.id).join(", ")||"no winning lines";
-  console.info("Joker diagnostic: no Joker cells detected",{summary,grid,winningLines});
-  if((winningLines||[]).length)jokerDebug("выигрыш есть, но Joker не найден в линиях: "+summary);
-  return;
- }
- jokerDebug("Joker найден в ячейках "+[...jokerCells].join(", ")+"; загружаю Lottie");
- console.info("Resistance Dog animation trigger:",[...jokerCells]);
+ if(!jokerCells.size)return;
  try{
-  const [player,data]=await Promise.all([getRedoLottiePlayer(),getRedoVpnAnimationData()]);
-  console.info("Resistance Dog animation assets ready",{layers:data.layers.length,player:!!player.loadAnimation});
-  jokerDebug("файл загружен ("+data.layers.length+" слоёв), плеер готов");
+  const createPlayer=await getRedoTgsPlayer();
   for(const key of jokerCells){
    const [row,col]=key.split(":").map(Number);
    const cell=$("reel-"+col)?.children[row];
-   if(!cell){jokerDebug("не найдена ячейка reel-"+col+", row "+row);continue;}
+   if(!cell)continue;
    const layer=document.createElement("span");
    layer.className="redo-animation-layer";
    layer.setAttribute("aria-hidden","true");
-   layer.style.cssText="position:absolute;inset:0;width:100%;height:100%;z-index:9999;display:block;overflow:visible;pointer-events:none;opacity:1;visibility:visible;";
+   layer.style.cssText="position:absolute;inset:0;width:100%;height:100%;z-index:9999;display:block;overflow:hidden;pointer-events:none;";
    const visualHost=cell.querySelector(".symbol-pulse")||cell;
    cell.style.position="relative";
    visualHost.style.position="relative";
@@ -387,79 +362,39 @@ async function animateWinningGiftCells(grid,winningLines){
    visualHost.appendChild(layer);
    cell.classList.add("redo-animation-active");
    const img=cell.querySelector("img.joker-symbol-image");
-   let animation,restored=false;
+   let handle=null,restored=false,started=false;
    const restore=()=>{
     if(restored)return;
     restored=true;
     if(cell._redoFallbackTimer){clearTimeout(cell._redoFallbackTimer);cell._redoFallbackTimer=null;}
-    try{animation?.destroy();}catch{}
+    try{handle?.destroy?.();}catch{}
     cell._redoAnimation=null;
     layer.remove();
     cell.classList.remove("redo-animation-active");
     if(img)img.hidden=false;
    };
-   // Keep the original Joker visible until Lottie has actually rendered an SVG.
-   cell._redoFallbackTimer=window.setTimeout(()=>{
-    console.error("Resistance Dog animation timed out; restoring Joker");
-    restore();
-   },5000);
+   cell._redoFallbackTimer=window.setTimeout(restore,9000);
    try{
-    animation=player.loadAnimation({container:layer,renderer:"svg",loop:false,autoplay:false,animationData:data,rendererSettings:{preserveAspectRatio:"xMidYMid meet",progressiveLoad:false}});
-    cell._redoAnimation=animation;
-    jokerDebug("Lottie loadAnimation вернул объект; жду отрисовку");
-    let domLoadedSeen=false,animationStarted=false;
-    const eventLog=eventName=>{if(cell._redoAnimation===animation&&!restored)jokerDebug("событие Lottie: "+eventName);};
-    const startOriginalAnimation=()=>{
-     if(cell._redoAnimation!==animation||restored||animationStarted)return;
-     const svg=layer.querySelector("svg");
-     if(!svg){jokerDebug("Lottie готов, но SVG ещё не появился");return;}
-     domLoadedSeen=true;
-     animationStarted=true;
-     svg.style.setProperty("width","100%","important");
-     svg.style.setProperty("height","100%","important");
-     svg.style.setProperty("display","block","important");
-     svg.style.setProperty("opacity","1","important");
-     svg.style.setProperty("visibility","visible","important");
-     svg.style.setProperty("overflow","visible","important");
-     svg.setAttribute("preserveAspectRatio","xMidYMid meet");
-     svg.querySelectorAll("*").forEach(node=>{
-      node.style.setProperty("visibility","visible","important");
-      node.style.setProperty("opacity","1","important");
-     });
+    handle=createPlayer(layer,{src:"/redo-animation.json?v=redo-original-telegram-tgs-1",loop:false,autoplay:false,forceRender:true});
+    cell._redoAnimation=handle;
+    const player=handle.tlottie;
+    if(!player)throw new Error("TGS player instance was not created");
+    player.on("load",()=>{
+     if(restored||cell._redoAnimation!==handle||started)return;
+     started=true;
+     const canvas=layer.querySelector("canvas");
+     if(!canvas){restore();return;}
+     canvas.style.width="100%";canvas.style.height="100%";canvas.style.display="block";canvas.style.opacity="1";
      if(img)img.hidden=true;
-     jokerDebug("SVG создан; запускаю оригинальную анимацию");
-     try{animation.goToAndPlay(0,true);}catch(error){console.error("Could not start Resistance Dog timeline:",error);jokerDebug("ошибка запуска: "+(error.message||error));restore();}
-    };
-    animation.addEventListener("config_ready",()=>eventLog("config_ready"));
-    animation.addEventListener("data_ready",()=>eventLog("data_ready"));
-    animation.addEventListener("loaded_images",()=>eventLog("loaded_images"));
-    animation.addEventListener("DOMLoaded",()=>{domLoadedSeen=true;startOriginalAnimation();});
-    // Lottie may finish building its SVG before the DOMLoaded listener is attached.
-    // Check the already-loaded instance as well as listening for the event.
-    if(animation.isLoaded||layer.querySelector("svg"))startOriginalAnimation();
-    window.setTimeout(()=>{
-     if(cell._redoAnimation!==animation||restored||animationStarted)return;
-     const svgCount=layer.querySelectorAll("svg").length;
-     jokerDebug("ожидание SVG: "+svgCount+"; isLoaded="+String(animation.isLoaded));
-     console.warn("Lottie SVG readiness timeout",{svgCount,isLoaded:animation.isLoaded});
-    },1500);
-    animation.addEventListener("complete",()=>{jokerDebug("анимация завершилась; возвращаю скин");restore();});
-    animation.addEventListener("data_failed",()=>{
-     console.error("Resistance Dog animation data_failed");
-     jokerDebug("Lottie сообщил data_failed");
-     restore();
+     player.play();
     });
-   }catch(error){
-    restore();
-    throw error;
-   }
+    player.on("complete",restore);
+    player.on("error",({error}={})=>{console.error("Telegram TGS renderer error:",error);restore();});
+   }catch(error){restore();throw error;}
   }
- }catch(error){
-  stopGiftAnimations();
-  console.error("Resistance Dog animation failed:",error);
-  jokerDebug("ОШИБКА: "+(error.message||"неизвестная ошибка"));
- }
+ }catch(error){stopGiftAnimations();console.error("Resistance Dog TGS animation failed:",error);}
 }
+
 function showWinningLines(lines){
  stopGiftAnimations();
  document.querySelectorAll(".payline").forEach(line=>line.classList.remove("won","pulse"));
