@@ -1359,3 +1359,22 @@ body{background:radial-gradient(ellipse at 50% 0%,#211536 0%,#080611 72%)!import
  55%{transform:translate3d(0,-7%,0) scale(1.13) rotate(5deg);filter:brightness(1.42) drop-shadow(0 0 13px #36efff) drop-shadow(0 0 19px #bd55ff)}
  100%{transform:translate3d(0,0,0) scale(1.02) rotate(-3deg);filter:brightness(1.12) drop-shadow(0 0 8px #bd55ff)}
 }
+
+/* Resistance Dog win animation: glow and pulse only (no transform dependency).
+   Legacy reel skins set transform:none!important, so transform-based animation
+   cannot be relied on in Telegram Android WebView. */
+.reels .reel-cell.winning-cell.dog-win-cell .symbol-pulse.dog-win-pulse{
+ position:relative!important;
+ animation:resistance-dog-glow-pulse .62s ease-in-out infinite alternate!important;
+}
+.reels .reel-cell.winning-cell.dog-win-cell .joker-symbol-image.win-dog-animation{
+ animation:resistance-dog-art-glow .62s ease-in-out infinite alternate!important;
+}
+@keyframes resistance-dog-glow-pulse{
+ 0%{filter:brightness(1) drop-shadow(0 0 2px #36efff);opacity:.88}
+ 100%{filter:brightness(1.65) drop-shadow(0 0 10px #36efff) drop-shadow(0 0 19px #bd55ff);opacity:1}
+}
+@keyframes resistance-dog-art-glow{
+ 0%{filter:brightness(1) drop-shadow(0 0 2px #36efff)}
+ 100%{filter:brightness(1.55) drop-shadow(0 0 12px #36efff) drop-shadow(0 0 20px #bd55ff)}
+}
