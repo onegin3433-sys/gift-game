@@ -84,6 +84,15 @@ jobs:
           if-no-files-found: error
           retention-days: 2
 
+      - name: Build Telegram TGS preview with native-compatible renderer
+        run: npm run build:vpn-preview
+
+      - name: Install Chromium for TGS render verification
+        run: npx playwright install --with-deps chromium
+
+      - name: Verify original Telegram animation actually renders
+        run: npm run test:vpn-preview
+
       - name: Validate frontend JavaScript
         run: node --check public/app.js
 
