@@ -506,21 +506,16 @@ async function animateWinningVapurrCells(grid,winningLines){
      started=true;
      const canvas=layer.querySelector("canvas");
      if(!canvas){restore();return;}
-     /* Keep the poster visible until tlottie has actually rendered its first frame. */
-     canvas.style.cssText="position:absolute!important;left:50%!important;top:50%!important;width:86%!important;height:86%!important;max-width:86%!important;max-height:86%!important;aspect-ratio:1/1!important;object-fit:contain!important;display:block!important;opacity:0!important;transition:opacity 70ms linear!important;transform:translate(-50%,-50%)!important;";
-     handle.on("enterFrame",()=>{
-      if(restored||cell._vapurrAnimation!==handle||canvas.dataset.firstFrameShown==="1")return;
-      canvas.dataset.firstFrameShown="1";
-      /* Let the just-rendered canvas frame reach the compositor before fading the poster. */
-      requestAnimationFrame(()=>{
-       if(restored||cell._vapurrAnimation!==handle)return;
-       canvas.style.opacity="1";
-       img.style.transition="opacity 70ms linear";
-       img.style.opacity="0";
-       window.setTimeout(()=>{if(!restored)img.hidden=true;},85);
-      });
-     });
+     /* Match the known-working Joker TGS startup sequence. */
+     canvas.style.cssText="position:absolute!important;left:50%!important;top:50%!important;width:86%!important;height:86%!important;max-width:86%!important;max-height:86%!important;aspect-ratio:1/1!important;object-fit:contain!important;display:block!important;opacity:0!important;transition:opacity 90ms linear!important;transform:translate(-50%,-50%)!important;";
      handle.play();
+     requestAnimationFrame(()=>requestAnimationFrame(()=>{
+      if(restored||cell._vapurrAnimation!==handle)return;
+      canvas.style.opacity="1";
+      img.style.transition="opacity 90ms linear";
+      img.style.opacity="0";
+      window.setTimeout(()=>{if(!restored)img.hidden=true;},110);
+     }));
     });
     handle.on("complete",restore);
     handle.on("error",({error}={})=>{console.error("Vapurr TGS animation error:",error);restore();});
