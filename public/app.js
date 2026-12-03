@@ -338,7 +338,7 @@ function stopGiftAnimations(){
   cell.querySelector(".redo-animation-layer")?.remove();
   cell.classList.remove("redo-animation-active");
   const img=cell.querySelector("img.joker-symbol-image");
-  if(img)img.hidden=false;
+  if(img){img.hidden=false;img.style.opacity="1";img.style.removeProperty("transition");}
  });
 }
 function jokerDebug(message){
@@ -395,7 +395,7 @@ async function animateWinningGiftCells(grid,winningLines){
     cell._redoDestroy=null;
     layer.remove();
     cell.classList.remove("redo-animation-active");
-    if(img)img.hidden=false;
+    if(img){img.hidden=false;img.style.opacity="1";img.style.removeProperty("transition");}
    };
    cell._redoFallbackTimer=window.setTimeout(restore,9000);
    try{
@@ -412,7 +412,6 @@ async function animateWinningGiftCells(grid,winningLines){
      const canvas=layer.querySelector("canvas");
      if(!canvas){restore();return;}
      canvas.style.cssText="position:absolute!important;left:50%!important;top:50%!important;width:86%!important;height:86%!important;max-width:86%!important;max-height:86%!important;aspect-ratio:1/1!important;object-fit:contain!important;display:block!important;opacity:0!important;transition:opacity 90ms linear!important;transform:translate(-50%,-50%)!important;";
-     if(img){img.hidden=false;img.style.transition="opacity 90ms linear";img.style.opacity="1";}
      if(img){img.hidden=false;img.style.transition="opacity 90ms linear";img.style.opacity="1";}
      player.play();
      requestAnimationFrame(()=>requestAnimationFrame(()=>{
