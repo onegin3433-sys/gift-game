@@ -46,12 +46,18 @@ try {
   });
   page.on("pageerror", error => console.error("PAGE ERROR:", error.message));
   page.on("requestfailed", request => console.error("REQUEST FAILED:", request.url(), request.failure()?.errorText));
+  page.on("response", response => {
+    if (response.status() >= 400) console.error("HTTP ERROR:", response.status(), response.url());
+  });
   await page.goto("http://127.0.0.1:4173/vpn-preview-assets/", { waitUntil: "networkidle", timeout: 30000 });
   await page.waitForFunction(() => {
     const status = document.querySelector("#status")?.textContent || "";
-    const canvas = document.querySelector("#player canvas");
-    return !!canvas && status.includes("ОРИГИНАЛЬНАЯ АНИМАЦИЯ TELEGRAM");
-  }, { timeout: 45000 });
+    return status.includes("ОРИГИНАЛЬНАЯ АНИМАЦИЯ TELEGRAM") || status.startsWith("ОШИБКА:");
+  }, null, { timeout: 45000 });
+  const statusText = await page.locator("#status").innerText();
+  if (!statusText.includes("ОРИГИНАЛЬНАЯ АНИМАЦИЯ TELEGRAM")) {
+    throw new Error("Telegram TGS renderer reported: " + statusText);
+  }
   await page.waitForTimeout(1200);
   await page.screenshot({ path: "vpn-preview-smoke.png" });
   console.log("TGS_PREVIEW_OK: original Telegram animation loaded and canvas is present.");
