@@ -285,61 +285,14 @@ async function stopReel(strip,column){
  strip.style.transition="";
  vibrate(14);
 }
-let redoAnimationDataPromise=null;
-async function loadRedoAnimationData(){
- if(!redoAnimationDataPromise){
-  redoAnimationDataPromise=(async()=>{
-   const response=await fetch("/redo-animation.json?v=original-redo-1",{cache:"force-cache"});
-   if(!response.ok)throw new Error("Local Redo animation HTTP "+response.status);
-   const animation=await response.json();
-   if(!animation||!Array.isArray(animation.layers)||animation.layers.length===0||!animation.v||!Number.isFinite(animation.fr)||!Number.isFinite(animation.ip)||!Number.isFinite(animation.op)||!Number.isFinite(animation.w)||!Number.isFinite(animation.h))throw new Error("Invalid local Redo Lottie JSON: required animation metadata is missing");
-   return animation;
-  })().catch(error=>{redoAnimationDataPromise=null;throw error;});
- }
- return redoAnimationDataPromise;
-}
 function stopGiftAnimations(){
- document.querySelectorAll(".redo-lottie").forEach(node=>{
-  if(node._redoAnimation)node._redoAnimation.destroy();
-  node.remove();
- });
  document.querySelectorAll(".reel-cell.dog-win-cell").forEach(cell=>cell.classList.remove("dog-win-cell"));
- document.querySelectorAll("img.joker-symbol-image").forEach(img=>{img.hidden=false;});
 }
-async function animateWinningGiftCells(){
- const imgs=[...document.querySelectorAll(".reels .reel-cell.winning-cell img.joker-symbol-image")];
- if(!imgs.length)return;
- let animationData;
- try{
-  if(!window.lottie)throw new Error("Lottie player is unavailable");
-  animationData=await loadRedoAnimationData();
- }catch(error){console.warn("Redo original animation:",error);return;}
- for(const img of imgs){
+function animateWinningGiftCells(){
+ document.querySelectorAll(".reels .reel-cell.winning-cell img.joker-symbol-image").forEach(img=>{
   const cell=img.closest(".reel-cell");
-  const pulse=img.closest(".symbol-pulse");
-  if(!cell||!pulse)continue;
-  cell.classList.add("dog-win-cell");
-  const holder=document.createElement("span");
-  holder.className="redo-lottie";
-  pulse.appendChild(holder);
-  try{
-   const player=window.lottie.loadAnimation({
-    container:holder,renderer:"canvas",loop:true,autoplay:true,animationData,
-    rendererSettings:{clearCanvas:true,progressiveLoad:false,preserveAspectRatio:"xMidYMid meet"}
-   });
-   holder._redoAnimation=player;
-   img.hidden=true;
-   player.addEventListener("data_failed",()=>{
-    player.destroy();holder.remove();img.hidden=false;
-    console.error("Redo VPN Lottie data_failed");
-   });
-   player.addEventListener("DOMLoaded",()=>{console.info("Redo VPN animation rendered");});
-   player.addEventListener("error",event=>{
-    console.error("Redo VPN Lottie render error",event);
-    player.destroy();holder.remove();img.hidden=false;
-   });
-  }catch(error){holder.remove();console.warn("Redo animation render:",error);}
- }
+  if(cell)cell.classList.add("dog-win-cell");
+ });
 }
 function showWinningLines(lines){
  stopGiftAnimations();
