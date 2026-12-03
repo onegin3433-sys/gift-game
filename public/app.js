@@ -289,16 +289,15 @@ let redoAnimationDataPromise=null;
 async function loadRedoAnimationData(){
  if(!redoAnimationDataPromise){
   redoAnimationDataPromise=(async()=>{
-   const gift="Resistance%20Dog";
-   const listResponse=await fetch("https://api.changes.tg/models/"+gift,{mode:"cors",cache:"no-cache"});
-   if(!listResponse.ok)throw new Error("Redo model list HTTP "+listResponse.status);
-   const models=await listResponse.json();
-   const entries=Array.isArray(models)?models:(models.models||models.items||[]);
-   const model=entries.find(item=>String(item.name||item.model||"").toLowerCase()==="vpn");
-   if(!model)throw new Error("VPN model not found in Resistance Dog catalog");
-   const modelName=encodeURIComponent(model.name||model.model||"VPN");
-   const response=await fetch("https://api.changes.tg/model/"+gift+"/"+modelName+".json",{mode:"cors",cache:"force-cache"});
-   if(!response.ok)throw new Error("Redo animation HTTP "+response.status);
+   const catalogUrl="https://cdn.changes.tg/gifts/models/Resistance%20Dog/models.json";
+   const catalogResponse=await fetch(catalogUrl,{mode:"cors",cache:"no-cache"});
+   if(!catalogResponse.ok)throw new Error("Redo catalog HTTP "+catalogResponse.status);
+   const catalog=await catalogResponse.json();
+   const entries=Array.isArray(catalog)?catalog:(catalog.models||catalog.items||[]);
+   const model=entries.find(item=>String(item.name||"").toLowerCase()==="vpn"||String(item.telegramName||"").toLowerCase()==="vpn");
+   if(!model||!model.documentId)throw new Error("VPN model documentId missing in catalog");
+   const response=await fetch("https://api.changes.tg/document/"+encodeURIComponent(model.documentId)+".json",{mode:"cors",cache:"force-cache"});
+   if(!response.ok)throw new Error("Redo document HTTP "+response.status);
    const parsed=await response.json();
    const animation=parsed&&parsed.layers?parsed:(parsed&&parsed.animation&&parsed.animation.layers?parsed.animation:null);
    if(!animation||!Array.isArray(animation.layers))throw new Error("Invalid Redo Lottie JSON");
