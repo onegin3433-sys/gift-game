@@ -32,32 +32,6 @@ jobs:
           echo "Sticker count: $(jq -r '.result.stickers | length' /tmp/redo-sticker-set.json)"
           jq -r '"animated=" + ([.result.stickers[] | select(.is_animated == true)] | length | tostring) + " video=" + ([.result.stickers[] | select(.is_video == true)] | length | tostring) + " static=" + ([.result.stickers[] | select((.is_animated != true) and (.is_video != true))] | length | tostring)' /tmp/redo-sticker-set.json
           jq -r '.result.stickers | to_entries[] | "sticker=\(.key) animated=\(.value.is_animated // false) video=\(.value.is_video // false) type=\(.value.type // "unknown") emoji=\(.value.emoji // "") file_id=\(.value.file_id)"' /tmp/redo-sticker-set.json
-      - name: Download original animated Redo sticker files for selection
-        env:
-          BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
-        run: |
-          set -euo pipefail
-          mkdir -p /tmp/redo-stickers
-          curl --fail --silent --show-error --get "https://api.telegram.org/bot${BOT_TOKEN}/getStickerSet" --data-urlencode "name=Redo_edwd248UiwssidByGiftChanges" -o /tmp/redo-sticker-set.json
-          jq -r '.result.stickers | to_entries[] | [.key,.value.file_id] | @tsv' /tmp/redo-sticker-set.json > /tmp/redo-sticker-list.tsv
-          while read -r index file_id; do
-            printf -v name "redo-%03d.tgs" "$index"
-            curl --fail --silent --show-error --retry 6 --retry-all-errors --retry-delay 2 --connect-timeout 15 --max-time 45 --get "https://api.telegram.org/bot${BOT_TOKEN}/getFile" --data-urlencode "file_id=${file_id}" -o /tmp/redo-file.json
-            file_path="$(jq -er '.result.file_path' /tmp/redo-file.json)"
-            curl --fail --location --silent --show-error --retry 6 --retry-all-errors --retry-delay 2 --connect-timeout 15 --max-time 90 "https://api.telegram.org/file/bot${BOT_TOKEN}/${file_path}" -o "/tmp/redo-stickers/${name}"
-            gzip -t "/tmp/redo-stickers/${name}"
-            gzip -dc "/tmp/redo-stickers/${name}" > "/tmp/redo-stickers/${name%.tgs}.json"
-          done < /tmp/redo-sticker-list.tsv
-          cp /tmp/redo-stickers/*.tgs /tmp/redo-stickers/*.json .
-          echo "Downloaded and decompressed $(find /tmp/redo-stickers -name '*.tgs' | wc -l) original TGS stickers."
-      - name: Upload original Redo sticker source files
-        uses: actions/upload-artifact@v4
-        with:
-          name: redo-sticker-source
-          path: |
-            redo-*.tgs
-            redo-*.json
-          retention-days: 2
       - name: Download and validate original Redo animation
         run: |
           set -euo pipefail
