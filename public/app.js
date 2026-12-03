@@ -296,16 +296,48 @@ function stopGiftAnimations(){
  document.querySelectorAll(".gift-lottie").forEach(el=>{
   if(el._lottie){el._lottie.destroy();el._lottie=null;}
   const img=el._originalGiftImage;
-  if(img&&el.isConnected)el.replaceWith(img);
+  if(img&&el.isConnected){img.style.visibility="";el.replaceWith(img);}
   else el.remove();
  });
  document.querySelectorAll("img.joker-symbol-image").forEach(img=>{
   if(img._dogWinAnimation){img._dogWinAnimation.cancel();img._dogWinAnimation=null;}
  });
 }
+let dogLottiePromise=null;
+function ensureDogLottie(){
+ if(window.lottie?.loadAnimation)return Promise.resolve(window.lottie);
+ if(dogLottiePromise)return dogLottiePromise;
+ dogLottiePromise=new Promise(resolve=>{
+  const sources=[
+   "https://cdnjs.cloudflare.com/ajax/libs/bodymovin/5.12.2/lottie.min.js",
+   "https://cdn.jsdelivr.net/npm/lottie-web@5.12.2/build/player/lottie.min.js",
+   "https://unpkg.com/lottie-web@5.12.2/build/player/lottie.min.js"
+  ];
+  let index=0;
+  const next=()=>{
+   if(window.lottie?.loadAnimation){resolve(window.lottie);return;}
+   if(index>=sources.length){resolve(null);return;}
+   const script=document.createElement("script");
+   script.src=sources[index++];
+   script.onload=()=>window.lottie?.loadAnimation?resolve(window.lottie):next();
+   script.onerror=next;
+   document.head.appendChild(script);
+  };
+  next();
+ });
+ return dogLottiePromise;
+}
+function animateDogFallback(img){
+ if(!img?.isConnected)return;
+ if(img._dogWinAnimation)img._dogWinAnimation.cancel();
+ img._dogWinAnimation=img.animate([
+  {transform:"translateY(0) scale(.9) rotate(-5deg)",filter:"brightness(1) drop-shadow(0 0 3px #36efff)"},
+  {transform:"translateY(-7%) scale(1.13) rotate(4deg)",filter:"brightness(1.35) drop-shadow(0 0 13px #36efff) drop-shadow(0 0 20px #bd55ff)"},
+  {transform:"translateY(0) scale(1.02) rotate(-2deg)",filter:"brightness(1.12) drop-shadow(0 0 8px #bd55ff)"}
+ ],{duration:720,iterations:Infinity,direction:"alternate",easing:"ease-in-out"});
+}
 async function animateWinningGiftCells(grid,lines){
- // Keep the square PNG visible until Lottie confirms that its animation has loaded.
- if(!window.lottie||!Array.isArray(grid)||!Array.isArray(lines))return;
+ if(!Array.isArray(grid)||!Array.isArray(lines))return;
  const paylines=[
   [[0,0],[0,1],[0,2]],[[1,0],[1,1],[1,2]],[[2,0],[2,1],[2,2]],
   [[0,0],[1,1],[2,2]],[[2,0],[1,1],[0,2]]
@@ -318,40 +350,42 @@ async function animateWinningGiftCells(grid,lines){
    if(img)targets.push(img);
   }
  }
- for(const img of [...new Set(targets)]){
+ const unique=[...new Set(targets)];
+ if(!unique.length)return;
+ const lottie=await ensureDogLottie();
+ for(const img of unique){
   if(!img.isConnected)continue;
+  if(!lottie){animateDogFallback(img);continue;}
+  const cell=img.closest(".reel-cell");
+  if(!cell){animateDogFallback(img);continue;}
   const host=document.createElement("div");
   host.className="gift-lottie";
   host.style.cssText="position:absolute;inset:7%;z-index:2;display:grid;place-items:center;overflow:visible;pointer-events:none";
-  const cell=img.closest(".reel-cell");
-  if(!cell)continue;
   if(getComputedStyle(cell).position==="static")cell.style.position="relative";
   host._originalGiftImage=img;
-  let settled=false;
-  const fail=()=>{
-   if(settled)return;
-   settled=true;
+  let loaded=false;
+  const fallback=()=>{
    if(host._lottie){host._lottie.destroy();host._lottie=null;}
    host.remove();
    img.style.visibility="";
+   animateDogFallback(img);
   };
   try{
-   const animation=window.lottie.loadAnimation({
+   const animation=lottie.loadAnimation({
     container:host,renderer:"svg",loop:true,autoplay:true,
     path:"/api/gifts/model/resistance-dog/VPN.json"
    });
    host._lottie=animation;
    animation.addEventListener("DOMLoaded",()=>{
-    if(settled||!img.isConnected)return;
-    settled=true;
+    if(loaded||!img.isConnected)return;
+    loaded=true;
     img.style.visibility="hidden";
     cell.appendChild(host);
    });
-   animation.addEventListener("data_failed",fail);
-   animation.addEventListener("error",fail);
-   // A failed or unsupported endpoint must never leave the reel without its artwork.
-   window.setTimeout(fail,5000);
-  }catch(error){fail();}
+   animation.addEventListener("data_failed",fallback);
+   animation.addEventListener("error",fallback);
+   window.setTimeout(()=>{if(!loaded)fallback();},7000);
+  }catch(error){fallback();}
  }
 }
 function showWinningLines(lines){
