@@ -17,9 +17,9 @@ try {
   tlottie.on("load", () => {
     status.textContent = "ОРИГИНАЛЬНАЯ АНИМАЦИЯ TELEGRAM · VPN";
   });
-  tlottie.on("error", (error) => {
+  tlottie.on("error", ({ error }) => {
     console.error("TGS renderer error:", error);
-    status.textContent = "ОШИБКА ЗАГРУЗКИ АНИМАЦИИ";
+    status.textContent = "ОШИБКА: " + (error?.message || "неизвестная ошибка");
   });
   window.addEventListener("pagehide", () => destroy(), { once: true });
 } catch (error) {
