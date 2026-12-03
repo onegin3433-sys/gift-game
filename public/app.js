@@ -293,10 +293,6 @@ async function stopReel(strip,column){
  vibrate(14);
 }
 function stopGiftAnimations(){
- document.querySelectorAll("img.joker-symbol-image").forEach(img=>{
-  if(img._dogWinAnimation){img._dogWinAnimation.cancel();img._dogWinAnimation=null;}
-  img.classList.remove("win-dog-animation");
- });
  document.querySelectorAll(".gift-lottie").forEach(el=>{
   if(el._lottie){el._lottie.destroy();el._lottie=null;}
   const img=document.createElement("img");
@@ -305,20 +301,65 @@ function stopGiftAnimations(){
   img.alt="Resistance Dog VPN";
   el.replaceWith(img);
  });
-}
-async function animateWinningGiftCells(){
- // Animate the visible square artwork with the Web Animations API.
- // This bypasses legacy CSS animation:none rules that were suppressing keyframes.
- const imgs=[...document.querySelectorAll(".reel-cell.winning-cell img.joker-symbol-image")];
- imgs.forEach(img=>{
-  if(img._dogWinAnimation)img._dogWinAnimation.cancel();
-  img._dogWinAnimation=img.animate([
-   {transform:"translateY(0) scale(.88) rotate(-5deg)",filter:"brightness(1) drop-shadow(0 0 3px #36efff)"},
-   {transform:"translateY(-7%) scale(1.13) rotate(4deg)",filter:"brightness(1.35) drop-shadow(0 0 13px #36efff) drop-shadow(0 0 20px #bd55ff)"},
-   {transform:"translateY(0) scale(1.02) rotate(-2deg)",filter:"brightness(1.12) drop-shadow(0 0 8px #bd55ff)"}
-  ],{duration:720,iterations:Infinity,direction:"alternate",easing:"ease-in-out"});
+ document.querySelectorAll("img.joker-symbol-image").forEach(img=>{
+  if(img._dogWinAnimation){img._dogWinAnimation.cancel();img._dogWinAnimation=null;}
  });
-}function showWinningLines(lines){
+}
+async function animateWinningGiftCells(grid,lines){
+ // Play the original Telegram gift model only in winning cells containing the Dog Joker.
+ if(!window.lottie||!Array.isArray(grid)||!Array.isArray(lines))return;
+ const targets=[];
+ const paylines=[
+  [[0,0],[0,1],[0,2]],
+  [[1,0],[1,1],[1,2]],
+  [[2,0],[2,1],[2,2]],
+  [[0,0],[1,1],[2,2]],
+  [[2,0],[1,1],[0,2]]
+ ];
+ for(const line of lines){
+  for(const [row,col] of paylines[line.id]||[]){
+   if(grid[row]?.[col]!=="🃏")continue;
+   const cell=$("reel-"+col)?.children[16+row];
+   const img=cell?.querySelector("img.joker-symbol-image");
+   if(img)targets.push(img);
+  }
+ }
+ for(const img of [...new Set(targets)]){
+  const host=document.createElement("div");
+  host.className="gift-lottie";
+  host.style.cssText="width:86%;height:86%;display:grid;place-items:center;overflow:visible";
+  img.replaceWith(host);
+  try{
+   const animation=window.lottie.loadAnimation({
+    container:host,renderer:"svg",loop:true,autoplay:true,
+    path:"/api/gifts/model/resistance-dog/VPN.json"
+   });
+   host._lottie=animation;
+   animation.addEventListener("data_failed",()=>{
+    if(host._lottie)host._lottie.destroy();
+    const fallback=document.createElement("img");
+    fallback.className="reel-symbol-image joker-symbol-image";
+    fallback.src="/api/gifts/model/resistance-dog/VPN.png?v=20261203";
+    fallback.alt="Resistance Dog VPN";
+    host.replaceWith(fallback);
+    fallback._dogWinAnimation=fallback.animate([
+     {transform:"scale(.9) rotate(-5deg)",filter:"drop-shadow(0 0 3px #36efff)"},
+     {transform:"scale(1.12) rotate(4deg)",filter:"drop-shadow(0 0 14px #36efff) drop-shadow(0 0 20px #bd55ff)"}
+    ],{duration:720,iterations:Infinity,direction:"alternate",easing:"ease-in-out"});
+   });
+  }catch(error){
+   const fallback=document.createElement("img");
+   fallback.className="reel-symbol-image joker-symbol-image";
+   fallback.src="/api/gifts/model/resistance-dog/VPN.png?v=20261203";
+   fallback.alt="Resistance Dog VPN";
+   host.replaceWith(fallback);
+   fallback._dogWinAnimation=fallback.animate([
+    {transform:"scale(.9) rotate(-5deg)"},{transform:"scale(1.12) rotate(4deg)"}
+   ],{duration:720,iterations:Infinity,direction:"alternate"});
+  }
+ }
+}
+function showWinningLines(lines){
  stopGiftAnimations();
  document.querySelectorAll(".payline").forEach(line=>line.classList.remove("won","pulse"));
  document.querySelectorAll(".reel-cell.winning-cell").forEach(cell=>cell.classList.remove("winning-cell"));
@@ -364,7 +405,7 @@ $("spin").addEventListener("click",async()=>{
   }
   stopSpinSound();
   showWinningLines(data.winningLines);
-  await animateWinningGiftCells();
+  await animateWinningGiftCells(data.grid,data.winningLines);
   spins=data.spins;points=data.points;
   if(data.winningLines?.length){
    if(soundEnabled)winSound();
