@@ -346,9 +346,14 @@ async function animateWinningGiftCells(grid,winningLines){
    if(String(grid?.[row]?.[col]??"").replace(/\uFE0F/g,"").trim()==="🃏")jokerCells.add(row+":"+col);
   }
  }
- if(!jokerCells.size)return;
+ if(!jokerCells.size){
+  if((winningLines||[]).length)console.info("Winning paylines contain no Joker; original animation correctly skipped");
+  return;
+ }
+ console.info("Resistance Dog animation trigger:",[...jokerCells]);
  try{
   const [player,data]=await Promise.all([getRedoLottiePlayer(),getRedoVpnAnimationData()]);
+  console.info("Resistance Dog animation assets ready",{layers:data.layers.length,player:!!player.loadAnimation});
   for(const key of jokerCells){
    const [row,col]=key.split(":").map(Number);
    const cell=$("reel-"+col)?.children[row];
@@ -366,6 +371,17 @@ async function animateWinningGiftCells(grid,winningLines){
    try{
     animation=player.loadAnimation({container:layer,renderer:"svg",loop:false,autoplay:true,animationData:data,rendererSettings:{preserveAspectRatio:"xMidYMid meet",progressiveLoad:false}});
     cell._redoAnimation=animation;
+    animation.addEventListener("DOMLoaded",()=>{
+     if(cell._redoAnimation!==animation)return;
+     const svg=layer.querySelector("svg");
+     if(svg){
+      svg.style.width="100%";
+      svg.style.height="100%";
+      svg.style.display="block";
+      svg.setAttribute("preserveAspectRatio","xMidYMid meet");
+     }
+     try{animation.goToAndPlay(0,true);}catch(error){console.error("Could not start Resistance Dog timeline:",error);}
+    });
     animation.addEventListener("complete",()=>{
      if(cell._redoAnimation!==animation)return;
      try{animation.destroy();}catch{}
