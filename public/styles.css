@@ -1328,10 +1328,16 @@ body{background:radial-gradient(ellipse at 50% 0%,#211536 0%,#080611 72%)!import
 
 
 /* Guaranteed visible win animation for Resistance Dog VPN. Keep the actual PNG visible. */
+/* Resistance Dog is a square NFT artwork, never crop it into a circle. */
+.reels .reel-cell img.reel-symbol-image.joker-symbol-image{
+ width:86%!important;height:86%!important;max-width:86%!important;max-height:86%!important;
+ object-fit:contain!important;object-position:center!important;
+ border-radius:0!important;clip-path:none!important;-webkit-clip-path:none!important;
+}
+/* This selector intentionally beats the legacy winner rule that sets animation:none. */
 .reels .reel-cell.winning-cell img.reel-symbol-image.joker-symbol-image.win-dog-animation{
  animation:resistance-dog-win .72s cubic-bezier(.2,.8,.25,1) infinite alternate!important;
- transform:translateZ(0)!important;
- transform-origin:50% 58%;
+ transform-origin:50% 58%!important;
  will-change:transform,filter;
 }
 @keyframes resistance-dog-win{
