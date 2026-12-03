@@ -74,7 +74,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: original-vpn-animation-diagnostic
-          path: public/redo-animation.json
+          path: |
+            public/redo-animation.json
+            public/lottie.min.js
           if-no-files-found: error
           retention-days: 2
 
