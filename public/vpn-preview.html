@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="theme-color" content="#080808">
+<title>Resistance Dog VPN — Original Gift Animation</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#080808;color:#fff;font-family:Arial,sans-serif}
+body{display:grid;place-items:center;min-height:100svh;padding:20px}
+main{width:min(92vw,560px);text-align:center}
+h1{font-size:18px;letter-spacing:2px;margin:0 0 18px}
+#stage{width:min(88vw,512px);height:min(88vw,512px);margin:auto;background:#080808}
+#stage svg{width:100%!important;height:100%!important;display:block}
+#status{font-size:12px;letter-spacing:1px;color:#aaa;margin-top:16px}
+</style>
+<script src="/lottie.min.js?v=local-lottie-20261203-9"></script>
+</head>
+<body>
+<main><h1>RESISTANCE DOG · VPN</h1><div id="stage"></div><div id="status">ЗАГРУЗКА ОРИГИНАЛЬНОЙ АНИМАЦИИ…</div></main>
+<script>
+(async()=>{
+ const status=document.getElementById('status');
+ try{
+  if(!window.bodymovin) throw new Error('Lottie player is unavailable');
+  const response=await fetch('/redo-animation.json?v=original-vpn-20261203-8',{cache:'no-store'});
+  if(!response.ok) throw new Error('Animation file HTTP '+response.status);
+  const data=await response.json();
+  const anim=bodymovin.loadAnimation({container:document.getElementById('stage'),renderer:'svg',loop:true,autoplay:true,animationData:data,rendererSettings:{preserveAspectRatio:'xMidYMid meet',progressiveLoad:false,hideOnTransparent:true}});
+  anim.addEventListener('DOMLoaded',()=>{status.textContent='ОРИГИНАЛЬНАЯ АНИМАЦИЯ TELEGRAM · VPN';});
+  anim.addEventListener('data_failed',()=>{status.textContent='НЕ УДАЛОСЬ ПРОЧИТАТЬ АНИМАЦИЮ';});
+ }catch(e){status.textContent='ОШИБКА: '+e.message;}
+})();
+</script>
+</body></html>
