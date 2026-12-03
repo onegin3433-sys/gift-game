@@ -23,6 +23,20 @@ jobs:
       - name: Build Telegram TGS preview player
         run: npm run build:vpn-preview
 
+      - name: Install Chromium for TGS preview test
+        run: npx playwright install --with-deps chromium
+
+      - name: Verify original Telegram animation renders
+        run: npm run test:vpn-preview
+
+      - name: Save verified animation preview screenshot
+        uses: actions/upload-artifact@v4
+        with:
+          name: verified-vpn-animation-preview
+          path: vpn-preview-smoke.png
+          if-no-files-found: error
+          retention-days: 2
+
       - name: Inspect official Redo Telegram sticker pack
         env:
           BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
