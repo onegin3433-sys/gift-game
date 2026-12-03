@@ -20,25 +20,25 @@ button{border:0;border-radius:12px;padding:12px 22px;background:linear-gradient(
   report('JSON загружен: '+data.w+'×'+data.h+', '+data.layers.length+' слоёв, '+data.fr+' FPS, '+(data.op-data.ip)+' кадров. Создаю SVG…');
   const player=window.bodymovin||window.lottie;
   if(!player?.loadAnimation)throw new Error('Lottie player не найден');
-  const anim=player.loadAnimation({container:host,renderer:'svg',loop:true,autoplay:false,animationData:data,rendererSettings:{preserveAspectRatio:'xMidYMid meet',progressiveLoad:false}});
+  const anim=player.loadAnimation({container:host,renderer:'canvas',loop:true,autoplay:true,animationData:data,rendererSettings:{preserveAspectRatio:'xMidYMid meet',progressiveLoad:false}});
   let loaded=false;
   anim.addEventListener('DOMLoaded',()=>{
    loaded=true;
-   const svg=host.querySelector('svg');
-   if(svg){svg.style.cssText='width:100%;height:100%;display:block;visibility:visible;opacity:1';}
+   const canvas=host.querySelector('canvas');
+   if(canvas){canvas.style.cssText='width:100%;height:100%;display:block';}
    anim.goToAndPlay(0,true);
-   report('DOMLoaded получен. SVG: '+!!svg+'. Запущено воспроизведение. Кадр: '+anim.currentFrame);
+   report('DOMLoaded получен. Canvas: '+!!canvas+'; размер: '+(canvas?.width||0)+'×'+(canvas?.height||0)+'. Запущено.');
   });
   anim.addEventListener('data_failed',()=>report('ОШИБКА: Lottie data_failed'));
   anim.addEventListener('complete',()=>report('Цикл завершён'));
   setTimeout(()=>{
    if(!loaded){
-    const svg=host.querySelector('svg');
-    report('DOMLoaded не получен. isLoaded='+anim.isLoaded+'; SVG='+!!svg+'; SVG size='+(svg?.getAttribute('viewBox')||'нет viewBox')+'; layers='+data.layers.length);
-    if(anim.isLoaded||svg) { anim.goToAndPlay(0,true); report(status.textContent+'\nПринудительный запуск выполнен.'); }
+    const canvas=host.querySelector('canvas');
+    report('DOMLoaded не получен. isLoaded='+anim.isLoaded+'; Canvas='+!!canvas+'; размер='+(canvas?.width||0)+'×'+(canvas?.height||0)+'; layers='+data.layers.length);
+    if(anim.isLoaded||canvas) { anim.goToAndPlay(0,true); report(status.textContent+'\nПринудительный запуск выполнен.'); }
    }
   },1800);
-  document.getElementById('restart').onclick=()=>{anim.goToAndPlay(0,true);report('Повторный запуск. SVG='+!!host.querySelector('svg'))};
+  document.getElementById('restart').onclick=()=>{anim.goToAndPlay(0,true);report('Повторный запуск. Canvas='+!!host.querySelector('canvas'))};
   window.redoTestAnimation=anim;
  }catch(error){report('ОШИБКА: '+(error.stack||error.message||error))}
 })();
