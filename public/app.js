@@ -293,7 +293,14 @@ async function stopReel(strip,column){
  vibrate(14);
 }
 function stopGiftAnimations(){
- document.querySelectorAll(".gift-lottie").forEach(el=>{if(el._lottie){el._lottie.destroy();el._lottie=null;}});
+ document.querySelectorAll(".gift-lottie").forEach(el=>{
+  if(el._lottie){el._lottie.destroy();el._lottie=null;}
+  const img=document.createElement("img");
+  img.className="reel-symbol-image joker-symbol-image";
+  img.src="/api/gifts/model/resistance-dog/VPN.png?v=20261203";
+  img.alt="Resistance Dog VPN";
+  el.replaceWith(img);
+ });
 }
 async function animateWinningGiftCells(){
  if(!window.lottie||!window.pako)return;
