@@ -360,6 +360,10 @@ async function animateWinningGiftCells(grid,winningLines){
   if(cell._redoVpnAnimation){try{cell._redoVpnAnimation.destroy();}catch{}}
   cell.classList.add("dog-win-cell");
   cell.style.position="relative";
+  // The Lottie animation is the Joker symbol during a win; hide the still fallback
+  // so the original animated gift is not obscured by the static image.
+  const fallbackImage=cell.querySelector("img.joker-symbol-image");
+  if(fallbackImage)fallbackImage.hidden=true;
   const player=document.createElement("span");
   player.className="redo-lottie";
   player.setAttribute("aria-hidden","true");
@@ -372,6 +376,8 @@ async function animateWinningGiftCells(grid,winningLines){
    const animation=cell._redoVpnAnimation;
    if(animation){try{animation.destroy();}catch{}cell._redoVpnAnimation=null;}
    player.remove();
+   const fallback=cell.querySelector("img.joker-symbol-image");
+   if(fallback)fallback.hidden=false;
    cell.classList.remove("dog-win-cell");
    resolve();
   };
