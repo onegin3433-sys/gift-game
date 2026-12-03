@@ -338,42 +338,17 @@ function animateDogFallback(img){
   {transform:"translateY(0) scale(1.02) rotate(-2deg)",filter:"brightness(1.12) drop-shadow(0 0 8px #bd55ff)"}
  ],{duration:720,iterations:Infinity,direction:"alternate",easing:"ease-in-out"});
 }
-async function animateWinningGiftCells(){
- // Select the actual visible winning Dog cells after showWinningLines has marked them.
+function animateWinningGiftCells(){
+ // Animate only Resistance Dog symbols that are part of a marked winning payline.
  const imgs=[...document.querySelectorAll(".reel-cell.winning-cell img.joker-symbol-image")];
  for(const img of imgs){
   if(!img.isConnected)continue;
-  if(img._dogWinAnimation)img._dogWinAnimation.cancel();
-  // This class is required by the high-specificity Telegram WebView CSS rule.
-  // Without it, a legacy animation:none!important rule suppresses the Dog motion.
   const cell=img.closest(".reel-cell");
-  if(!cell)continue;
-  // Animate the cell's inner wrapper: legacy image rules disable CSS animation.
+  const pulse=img.closest(".symbol-pulse");
+  if(!cell||!pulse)continue;
   cell.classList.add("dog-win-cell");
   img.classList.add("win-dog-animation");
-  // Start visible motion immediately; do not wait for a remote animation asset.
-  img._dogWinAnimation=img.animate([
-   {transform:"translate3d(0,0,0) scale(.88) rotate(-6deg)",filter:"brightness(1) drop-shadow(0 0 3px #36efff)"},
-   {transform:"translate3d(0,-8%,0) scale(1.16) rotate(6deg)",filter:"brightness(1.5) drop-shadow(0 0 14px #36efff) drop-shadow(0 0 22px #bd55ff)"},
-   {transform:"translate3d(0,0,0) scale(1.02) rotate(-3deg)",filter:"brightness(1.15) drop-shadow(0 0 9px #bd55ff)"}
-  ],{duration:680,iterations:Infinity,direction:"alternate",easing:"ease-in-out",fill:"both"});
-  // Try the original animated model as an overlay; keep the animated PNG visible underneath.
-  try{
-   const lottie=await ensureDogLottie();
-   if(!lottie||!img.isConnected)continue;
-   const cell=img.closest(".reel-cell");
-   if(!cell)continue;
-   const host=document.createElement("div");
-   host.className="gift-lottie";
-   host.style.cssText="position:absolute;inset:5%;z-index:7;display:grid;place-items:center;overflow:visible;pointer-events:none";
-   if(getComputedStyle(cell).position==="static")cell.style.position="relative";
-   const animation=lottie.loadAnimation({container:host,renderer:"svg",loop:true,autoplay:true,path:"/api/gifts/model/resistance-dog/VPN.json"});
-   host._lottie=animation;
-   animation.addEventListener("DOMLoaded",()=>{if(img.isConnected)cell.appendChild(host);});
-   animation.addEventListener("data_failed",()=>{if(host._lottie)host._lottie.destroy();host.remove();});
-   animation.addEventListener("error",()=>{if(host._lottie)host._lottie.destroy();host.remove();});
-   window.setTimeout(()=>{if(!host.isConnected&&host._lottie){host._lottie.destroy();host._lottie=null;}},7000);
-  }catch(error){/* The visible Web Animations fallback is already running. */}
+  pulse.classList.add("dog-win-pulse");
  }
 }
 function showWinningLines(lines){
