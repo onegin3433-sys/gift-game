@@ -29,8 +29,9 @@ async function giftsProxy(url){
  if(!parts.length)return json({error:"Missing gift catalog path"},400);
  const allowed=new Set(["gifts","gift","models","model","backdrops","backdrop","symbols","symbol","emoji","document","documents","crafts","changes"]);
  if(!allowed.has(parts[0]))return json({error:"Unsupported catalog endpoint"},404);
- if(parts.some(p=>p===".."||p.length>120||!/^[a-zA-Z0-9._,-]+$/.test(p)))return json({error:"Invalid catalog path"},400);
- const target="https://api.changes.tg/"+parts.map(encodeURIComponent).join("/")+(url.search||"");
+ const decoded=parts.map(part=>{try{return decodeURIComponent(part)}catch{return null}});
+ if(decoded.some(part=>!part||part===".."||part.length>120||! /^[a-zA-Z0-9 ._,-]+$/.test(part)||part.includes("/")||part.includes("\\\\")))return json({error:"Invalid catalog path"},400);
+ const target="https://api.changes.tg/"+decoded.map(encodeURIComponent).join("/")+(url.search||"");
  const response=await fetch(target,{headers:{"Accept":"application/json"}});
  const headers=new Headers(response.headers);headers.set("Access-Control-Allow-Origin","*");headers.set("Cache-Control","public, max-age=300");
  return new Response(response.body,{status:response.status,headers});
