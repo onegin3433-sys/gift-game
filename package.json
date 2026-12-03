@@ -6,11 +6,13 @@
     "dev": "wrangler dev",
     "deploy": "wrangler deploy",
     "db:migrate": "wrangler d1 migrations apply gift-game --remote",
-    "build:vpn-preview": "vite build --config vite.tlottie.config.mjs"
+    "build:vpn-preview": "vite build --config vite.tlottie.config.mjs",
+    "test:vpn-preview": "node scripts/test-vpn-preview.mjs"
   },
   "devDependencies": {
     "wrangler": "^4.0.0",
-    "vite": "8.3.4"
+    "vite": "8.3.4",
+    "playwright": "1.64.1"
   },
   "dependencies": {
     "tlottie": "0.3.0"
