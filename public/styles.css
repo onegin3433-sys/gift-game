@@ -1325,3 +1325,16 @@ body{background:radial-gradient(ellipse at 50% 0%,#211536 0%,#080611 72%)!import
 .reel-symbol-image.joker-symbol-image,.gift-lottie.joker-symbol-image{width:100%;height:100%;object-fit:contain;background:#050505!important;border-radius:inherit!important;clip-path:none!important;-webkit-clip-path:none!important;}
 .gift-lottie.joker-symbol-image{display:block;overflow:hidden;}
 .gift-lottie.joker-symbol-image svg{width:100%;height:100%;}
+
+
+/* Guaranteed visible win animation for Resistance Dog VPN. Keep the actual PNG visible. */
+.reel-cell img.joker-symbol-image.win-dog-animation{
+ animation:resistance-dog-win .72s cubic-bezier(.2,.8,.25,1) infinite alternate!important;
+ transform-origin:50% 58%;
+ will-change:transform,filter;
+}
+@keyframes resistance-dog-win{
+ 0%{transform:translateY(0) scale(.88) rotate(-5deg);filter:brightness(1) drop-shadow(0 0 3px #36efff)}
+ 55%{transform:translateY(-7%) scale(1.13) rotate(4deg);filter:brightness(1.35) drop-shadow(0 0 13px #36efff) drop-shadow(0 0 20px #bd55ff)}
+ 100%{transform:translateY(0) scale(1.02) rotate(-2deg);filter:brightness(1.12) drop-shadow(0 0 8px #bd55ff)}
+}

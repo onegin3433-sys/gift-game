@@ -293,6 +293,7 @@ async function stopReel(strip,column){
  vibrate(14);
 }
 function stopGiftAnimations(){
+ document.querySelectorAll(".win-dog-animation").forEach(el=>el.classList.remove("win-dog-animation"));
  document.querySelectorAll(".gift-lottie").forEach(el=>{
   if(el._lottie){el._lottie.destroy();el._lottie=null;}
   const img=document.createElement("img");
@@ -303,46 +304,11 @@ function stopGiftAnimations(){
  });
 }
 async function animateWinningGiftCells(){
+ // Keep the real VPN image in the DOM. Animate it directly so a failed
+ // remote Lottie renderer can never replace the dog with an empty black tile.
  const imgs=[...document.querySelectorAll(".reel-cell.winning-cell img.joker-symbol-image")];
- if(!imgs.length)return;
- let player=window.lottie||window.bodymovin;
- if(!player){
-  try{
-   await new Promise((resolve,reject)=>{
-    const script=document.createElement("script");
-    script.src="https://cdn.jsdelivr.net/npm/lottie-web@5.12.2/build/player/lottie.min.js";
-    script.onload=resolve;script.onerror=reject;document.head.appendChild(script);
-   });
-   player=window.lottie||window.bodymovin;
-  }catch(error){console.warn("Lottie player unavailable:",error);return;}
- }
- if(!player?.loadAnimation)return;
- let animationData;
- try{
-  const response=await fetch("/api/gifts/model/resistance-dog/VPN.json",{cache:"force-cache"});
-  if(!response.ok)throw new Error("Model JSON unavailable: "+response.status);
-  animationData=await response.json();
-  if(!animationData?.layers?.length)throw new Error("Empty Resistance Dog animation");
- }catch(error){console.warn("Resistance Dog animation unavailable:",error);return;}
- imgs.forEach(img=>{
-  const host=document.createElement("span");host.className="gift-lottie joker-symbol-image";
-  host.setAttribute("aria-label","Resistance Dog VPN");
-  host.style.background="transparent";
-  img.replaceWith(host);
-  try{
-   const animation=player.loadAnimation({container:host,renderer:"canvas",loop:true,autoplay:true,animationData,rendererSettings:{clearCanvas:true,progressiveLoad:true}});
-   host._lottie=animation;
-   animation.addEventListener("DOMLoaded",()=>{host.dataset.ready="1";});
-   animation.addEventListener("data_failed",()=>{
-    if(host.isConnected){animation.destroy();const fallback=document.createElement("img");fallback.className="reel-symbol-image joker-symbol-image";fallback.src="/api/gifts/model/resistance-dog/VPN.png?v=20261203";fallback.alt="Resistance Dog VPN";host.replaceWith(fallback);}
-   });
-  }catch(error){
-   console.warn("Resistance Dog renderer failed:",error);
-   const fallback=document.createElement("img");fallback.className="reel-symbol-image joker-symbol-image";fallback.src="/api/gifts/model/resistance-dog/VPN.png?v=20261203";fallback.alt="Resistance Dog VPN";host.replaceWith(fallback);
-  }
- });
-}
-function showWinningLines(lines){
+ imgs.forEach(img=>img.classList.add("win-dog-animation"));
+}function showWinningLines(lines){
  stopGiftAnimations();
  document.querySelectorAll(".payline").forEach(line=>line.classList.remove("won","pulse"));
  document.querySelectorAll(".reel-cell.winning-cell").forEach(cell=>cell.classList.remove("winning-cell"));
