@@ -4,7 +4,7 @@ const tg=window.Telegram?.WebApp;
 tg?.ready();
 tg?.expand();
 const $=id=>document.getElementById(id);
-const symbols=['<img class="reel-symbol-image cherry-symbol-image" src="/cherry-transparent.webp?v=20261130-4" alt="">','<img class="reel-symbol-image lemon-symbol-image" src="/lemon-slot.webp?v=1" alt="">', '<img class="reel-symbol-image grape-symbol-image" src="/grape-v2.webp?v=20261130-6" alt="">' ,'<img class="reel-symbol-image clover-symbol-image" src="/diamond-girl.webp" alt="">','<img class="reel-symbol-image bell-symbol-image" src="/bell-girl-v4.webp?v=20261130-1" alt="">','<img class="reel-symbol-image joker-symbol-image" src="/api/gifts/model/resistance-dog/VPN.png?v=20261203" alt="Resistance Dog VPN">','<img class="reel-symbol-image diamond-symbol-image" src="/clover-girl.webp?v=20261130-new1" alt="DIAMOND">','<img class="reel-symbol-image seven-girl-symbol-image" src="/seven-girl.webp?v=3" alt="">'];
+const symbols=["🍒","🍋","🍇","🍀","🔔","🃏","💎","7️⃣"];
 const I18N={"ru":{"welcome":"ТВОЯ УДАЧА НАЧИНАЕТСЯ ЗДЕСЬ","balance":"ТВОИ СПИНЫ","pointsTab":"SHOP","pointsLabel":"Gift Coins","topup":"＋ ПОПОЛНИТЬ","lines":"5 ЛИНИЙ ВЫИГРЫША","three":"3 В РЯД = ПОБЕДА","result":"СОВПАДЕНИЕ ТРЁХ СИМВОЛОВ НА ЛИНИИ — ПОБЕДА","bet":"ОБЩАЯ СТАВКА","spin":"КРУТИТЬ БАРАБАНЫ","note":"Один спин — одна попытка. Выигрыш начисляется в Gift Coins.","game":"ИГРА","shop":"МАГАЗИН","top":"ТОП","bonus":"БОНУСЫ","profile":"ПРОФИЛЬ","shopTitle":"МАГАЗИН СПИНОВ","shopDesc":"Покупай спины и VIP за Telegram Stars.","legal":"Покупки оплачиваются Telegram Stars. VIP навсегда удваивает все выигрыши.","topTitle":"ТОП ИГРОКОВ","topDesc":"Рейтинг по Gift Coins", "topAll":"ВСЁ ВРЕМЯ","topMonth":"ЗА МЕСЯЦ","topWeek":"ЗА НЕДЕЛЮ","topAllNote":"Общий рейтинг за всё время","topMonthNote":"Обновляется автоматически 1-го числа каждого месяца","topWeekNote":"Обновляется автоматически каждый понедельник","loading":"ЗАГРУЗКА РЕЙТИНГА…","empty":"ПОКА НЕТ ИГРОКОВ В РЕЙТИНГЕ","leader":"LEADERBOARD","offer":"EXCLUSIVE OFFERS","yourLuck":"ТВОЯ УДАЧА НАЧИНАЕТСЯ ЗДЕСЬ","virtual":"✦ виртуальные монеты","openTelegram":"Открой игру через Telegram","insufficient":"Недостаточно монет","spinning":"БАРАБАНЫ ВРАЩАЮТСЯ…","win":"ПОБЕДА!","next":"В СЛЕДУЮЩИЙ РАЗ ПОВЕЗЁТ!","try":"ПОПРОБУЙ ЕЩЁ РАЗ","server":"Ошибка сервера","request":"Не удалось выполнить запрос","badGrid":"Некорректный ответ барабанов","topError":"Не удалось загрузить рейтинг","paidFail":"Платёж не прошёл","bonuses":"Бонусы появятся в следующем обновлении","profileSoon":"Профиль появится в следующем обновлении","soundOn":"🔊 ЗВУК ВКЛ","soundOff":"🔇 ЗВУК ВЫКЛ","upper":"ВЕРХНЯЯ","middle":"СРЕДНЯЯ","lower":"НИЖНЯЯ","diagDown":"ДИАГОНАЛЬ ↘","diagUp":"ДИАГОНАЛЬ ↗","coins":"монет","chat":"ЧАТ"},"en":{"welcome":"YOUR LUCK STARTS HERE","balance":"YOUR SPINS","pointsTab":"SHOP","topup":"＋ TOP UP","lines":"5 WINNING LINES","three":"3 IN A ROW = WIN","result":"MATCH THREE SYMBOLS ON A LINE TO WIN","bet":"TOTAL BET","spin":"SPIN THE REELS","note":"One spin is one try. Winnings are credited as Gift Coins.","game":"GAME","shop":"SHOP","top":"TOP","bonus":"BONUSES","profile":"PROFILE","shopTitle":"SPIN SHOP","shopDesc":"Buy spins and VIP with Telegram Stars.","legal":"Purchases are paid with Telegram Stars. Permanent VIP doubles all winnings.","topTitle":"TOP PLAYERS","topDesc":"Ranking by Gift Coins", "topAll":"ALL TIME","topMonth":"MONTH","topWeek":"WEEK","topAllNote":"Overall ranking for all time","topMonthNote":"Resets automatically on the 1st of each month","topWeekNote":"Resets automatically every Monday","loading":"LOADING LEADERBOARD…","empty":"NO PLAYERS IN THE LEADERBOARD YET","leader":"LEADERBOARD","offer":"EXCLUSIVE OFFERS","yourLuck":"YOUR LUCK STARTS HERE","virtual":"✦ virtual coins","openTelegram":"Open the game through Telegram","insufficient":"Not enough coins","spinning":"REELS SPINNING…","win":"YOU WIN!","next":"BETTER LUCK NEXT TIME!","try":"PLEASE TRY AGAIN","server":"Server error","request":"Request failed","badGrid":"Invalid reels response","topError":"Could not load leaderboard","paidFail":"Payment failed","bonuses":"Bonuses are coming in a future update","profileSoon":"Profile is coming in a future update","soundOn":"🔊 SOUND ON","soundOff":"🔇 SOUND OFF","upper":"TOP","middle":"MIDDLE","lower":"BOTTOM","diagDown":"DIAGONAL ↘","diagUp":"DIAGONAL ↗","coins":"coins","chat":"CHAT"},"es":{"welcome":"TU SUERTE EMPIEZA AQUÍ","balance":"TUS GIROS","pointsTab":"TIENDA","topup":"＋ RECARGAR","lines":"5 LÍNEAS GANADORAS","three":"3 EN LÍNEA = PREMIO","result":"ALINEÁ TRES SÍMBOLOS EN UNA LÍNEA PARA GANAR","bet":"APUESTA TOTAL","spin":"GIRAR RODILLOS","note":"Un giro es un intento. Los premios se acreditan en Gift Coins.","game":"JUEGO","shop":"TIENDA","top":"TOP","bonus":"BONOS","profile":"PERFIL","shopTitle":"TIENDA DE GIROS","shopDesc":"Comprá giros y VIP con Telegram Stars.","legal":"Las compras se pagan con Telegram Stars. El VIP permanente duplica todos los premios.","topTitle":"MEJORES JUGADORES","topDesc":"Ranking por Gift Coins", "topAll":"HISTÓRICO","topMonth":"DEL MES","topWeek":"DE LA SEMANA","topAllNote":"Ranking general de todos los tiempos","topMonthNote":"Se reinicia automáticamente el día 1 de cada mes","topWeekNote":"Se reinicia automáticamente cada lunes","loading":"CARGANDO CLASIFICACIÓN…","empty":"TODAVÍA NO HAY JUGADORES EN EL RANKING","leader":"CLASIFICACIÓN","offer":"OFERTAS EXCLUSIVAS","yourLuck":"TU SUERTE EMPIEZA AQUÍ","virtual":"✦ monedas virtuales","openTelegram":"Abrí el juego desde Telegram","insufficient":"No tenés suficientes monedas","spinning":"GIRANDO LOS RODILLOS…","win":"¡GANASTE!","next":"¡LA PRÓXIMA SERÁ!","try":"INTENTÁ DE NUEVO","server":"Error del servidor","request":"No se pudo completar la solicitud","badGrid":"Respuesta de rodillos inválida","topError":"No se pudo cargar el ranking","paidFail":"El pago no se realizó","bonuses":"Los bonos llegarán en una próxima actualización","profileSoon":"El perfil llegará en una próxima actualización","soundOn":"🔊 SONIDO ACTIVADO","soundOff":"🔇 SONIDO DESACTIVADO","upper":"SUPERIOR","middle":"CENTRAL","lower":"INFERIOR","diagDown":"DIAGONAL ↘","diagUp":"DIAGONAL ↗","coins":"monedas","chat":"CHAT"}};
 let language=["ru","en","es"].includes(localStorage.getItem("giftgame-language"))?localStorage.getItem("giftgame-language"):"es";
 const tr=key=>I18N[language]?.[key]||I18N.ru[key]||key;
@@ -237,15 +237,8 @@ async function init(){
 function randomSymbol(){return symbols[Math.floor(Math.random()*symbols.length)];}
 function symbolHTML(symbol){
  const key=String(symbol??"").replace(/\\uFE0F/g,"").trim();
- if(key.includes('cherry-transparent.webp')||key==="🍒")return '<img class="reel-symbol-image cherry-symbol-image" src="/cherry-transparent.webp?v=20261130-4" alt="">';
- if(key.includes('grape.webp')||key==="🍇")return '<img class="reel-symbol-image grape-symbol-image" src="/grape-v2.webp?v=20261130-6" alt="">';
- if(key==="🍋"||key.includes('lemon.jpg'))return '<img class="reel-symbol-image lemon-symbol-image" src="/lemon-slot.webp?v=1" alt="">';
- if(key==="🍀"||key.includes('clover-girl.webp'))return '<img class="reel-symbol-image clover-symbol-image" src="/diamond-girl.webp" alt="">';
- if(key==="🔔"||key.includes('bell-girl-v3.webp'))return '<img class="reel-symbol-image bell-symbol-image" src="/bell-girl-v4.webp?v=20261130-1" alt="">';
- if(key==="🃏"||key.includes('joker-girl.webp'))return '<img class="reel-symbol-image joker-symbol-image" src="/api/gifts/model/resistance-dog/VPN.png?v=20261203" alt="Resistance Dog VPN">';
- if(key.includes("💎")||key.includes('diamond-girl.webp'))return '<img class="reel-symbol-image diamond-symbol-image" src="/clover-girl.webp?v=20261130-new1" alt="">';
- if(key==="7️⃣"||key==="7")return '<img class="reel-symbol-image seven-girl-symbol-image" src="/seven-girl.webp?v=2" alt="">';
- return symbol;
+ if(key==="🃏")return '<img class="reel-symbol-image joker-symbol-image" src="/api/gifts/model/resistance-dog/VPN.png?v=20261203" alt="Resistance Dog VPN">';
+ return key;
 }
 function cellsHTML(items){
  return items.map(symbol=>'<span class="reel-cell"><span class="symbol-pulse">'+symbolHTML(symbol)+'</span></span>').join("");
@@ -293,62 +286,19 @@ async function stopReel(strip,column){
  vibrate(14);
 }
 function stopGiftAnimations(){
- document.querySelectorAll(".gift-lottie").forEach(el=>{
-  if(el._lottie){el._lottie.destroy();el._lottie=null;}
-  const img=el._originalGiftImage;
-  if(img&&el.isConnected){img.style.visibility="";el.replaceWith(img);}
-  else el.remove();
- });
- document.querySelectorAll("img.joker-symbol-image").forEach(img=>{
-  if(img._dogWinAnimation){img._dogWinAnimation.cancel();img._dogWinAnimation=null;}
-  img.classList.remove("win-dog-animation");
-  img.closest(".reel-cell")?.classList.remove("dog-win-cell");
- });
-}
-let dogLottiePromise=null;
-function ensureDogLottie(){
- if(window.lottie?.loadAnimation)return Promise.resolve(window.lottie);
- if(dogLottiePromise)return dogLottiePromise;
- dogLottiePromise=new Promise(resolve=>{
-  const sources=[
-   "https://cdnjs.cloudflare.com/ajax/libs/bodymovin/5.12.2/lottie.min.js",
-   "https://cdn.jsdelivr.net/npm/lottie-web@5.12.2/build/player/lottie.min.js",
-   "https://unpkg.com/lottie-web@5.12.2/build/player/lottie.min.js"
-  ];
-  let index=0;
-  const next=()=>{
-   if(window.lottie?.loadAnimation){resolve(window.lottie);return;}
-   if(index>=sources.length){resolve(null);return;}
-   const script=document.createElement("script");
-   script.src=sources[index++];
-   script.onload=()=>window.lottie?.loadAnimation?resolve(window.lottie):next();
-   script.onerror=next;
-   document.head.appendChild(script);
-  };
-  next();
- });
- return dogLottiePromise;
-}
-function animateDogFallback(img){
- if(!img?.isConnected)return;
- if(img._dogWinAnimation)img._dogWinAnimation.cancel();
- img._dogWinAnimation=img.animate([
-  {transform:"translateY(0) scale(.9) rotate(-5deg)",filter:"brightness(1) drop-shadow(0 0 3px #36efff)"},
-  {transform:"translateY(-7%) scale(1.13) rotate(4deg)",filter:"brightness(1.35) drop-shadow(0 0 13px #36efff) drop-shadow(0 0 20px #bd55ff)"},
-  {transform:"translateY(0) scale(1.02) rotate(-2deg)",filter:"brightness(1.12) drop-shadow(0 0 8px #bd55ff)"}
- ],{duration:720,iterations:Infinity,direction:"alternate",easing:"ease-in-out"});
+ document.querySelectorAll(".reel-cell.dog-win-cell").forEach(cell=>cell.classList.remove("dog-win-cell"));
+ document.querySelectorAll(".dog-win-pulse").forEach(el=>el.classList.remove("dog-win-pulse"));
+ document.querySelectorAll(".win-dog-animation").forEach(el=>el.classList.remove("win-dog-animation"));
 }
 function animateWinningGiftCells(){
- // Animate only Resistance Dog symbols that are part of a marked winning payline.
  const imgs=[...document.querySelectorAll(".reel-cell.winning-cell img.joker-symbol-image")];
  for(const img of imgs){
-  if(!img.isConnected)continue;
   const cell=img.closest(".reel-cell");
   const pulse=img.closest(".symbol-pulse");
   if(!cell||!pulse)continue;
   cell.classList.add("dog-win-cell");
-  img.classList.add("win-dog-animation");
   pulse.classList.add("dog-win-pulse");
+  img.classList.add("win-dog-animation");
  }
 }
 function showWinningLines(lines){
