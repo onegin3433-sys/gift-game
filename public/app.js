@@ -1060,26 +1060,8 @@ async function animateWinningSnoopClubDawgCells(grid,winningLines){
  }catch(error){console.error("Snoop Club Dawg TGS animation failed:",error);}
 }
 
-function showWinningLines(lines){
+function showWinningLines(){
  stopGiftAnimations();
- document.querySelectorAll(".payline").forEach(line=>line.classList.remove("won","pulse"));
- document.querySelectorAll(".reel-cell.winning-cell").forEach(cell=>cell.classList.remove("winning-cell"));
- const paylines=[
-  [[0,0],[0,1],[0,2]],
-  [[1,0],[1,1],[1,2]],
-  [[2,0],[2,1],[2,2]],
-  [[0,0],[1,1],[2,2]],
-  [[2,0],[1,1],[0,2]]
- ];
- for(const line of lines||[]){
-  const cells=paylines[line.id];
-  if(!cells)continue;
-  document.querySelector('.payline[data-line="'+line.id+'"]')?.classList.add("won","pulse");
-  for(const [row,col] of cells){
-   const strip=$("reel-"+col);
-   strip?.children[row]?.classList.add("winning-cell");
-  }
- }
 }
 $("spin").addEventListener("click",async()=>{
  if(busy)return;
@@ -1118,8 +1100,7 @@ $("spin").addEventListener("click",async()=>{
   if(data.winningLines?.length){
    if(soundEnabled)winSound();
    vibrate([90,45,150]);
-   const labels=data.winningLines.map(line=>[tr("upper"),tr("middle"),tr("lower"),tr("diagDown"),tr("diagUp")][line.id]).join(", ");
-   $("result").innerHTML=tr("win")+" +"+fmt(data.payout)+" <img class=\"points-coin\" src=\"/redo-mascot.webp?v=20261203-3\" alt=\"\" aria-hidden=\"true\"> Gift Coins · "+escapeHTML(labels);
+   $("result").innerHTML=tr("win")+" +"+fmt(data.payout)+" <img class=\\"points-coin\\" src=\\"/redo-mascot.webp?v=20261203-3\\" alt=\\"\\" aria-hidden=\\"true\\"> Gift Coins";
    const winFloat=$("win-float");if(winFloat){winFloat.innerHTML=`+${fmt(data.payout)} <img src="/redo-mascot.webp?v=20261203-3" alt=""> <span>GC</span>`;winFloat.classList.remove("show");void winFloat.offsetWidth;winFloat.classList.add("show");window.setTimeout(()=>winFloat.classList.remove("show"),1550);}
   }else{
    if(soundEnabled)loseSound();
@@ -1176,11 +1157,10 @@ async function openBonus(){
  $("bonus-modal").classList.remove("hidden");
  loadReferralLink();
  $("bonus-status").textContent=xt("loading");
- try{const data=await api("/api/bonus");spins=data.spins;render();updateBonusStreak(data.claimed?data.streak:data.nextDay-1);$("bonus-reward").textContent=data.claimed?xt("bonusToday"):xt("todaySpins").replace("{n}",fmt(data.bonusSpins));$("bonus-claim").disabled=data.claimed;$("bonus-claim").dataset.claimed=data.claimed?"true":"false";$("bonus-claim").textContent=data.claimed?xt("claimed"):xt("claimButton")+" +"+fmt(data.bonusSpins)+" 🎰";if(bonusCountdownTimer)clearInterval(bonusCountdownTimer);if(data.claimed){updateBonusCountdown();bonusCountdownTimer=setInterval(updateBonusCountdown,1000);}$("bonus-status").textContent=data.claimed?xt("comeTomorrow"):xt("bonusStreak");$("channel-task-status").textContent=data.channelTaskClaimed?xt("claimStatus"):xt("channelTask");$("channel-task-claim").disabled=data.channelTaskClaimed;$("channel-task-claim").textContent=data.channelTaskClaimed?xt("received"):xt("checkSubscription");$("private-channel-task-status").textContent=data.privateChannelTaskClaimed?xt("claimStatus"):xt("channelTask");$("private-channel-task-claim").disabled=data.privateChannelTaskClaimed;$("private-channel-task-claim").textContent=data.privateChannelTaskClaimed?xt("received"):xt("checkSubscription");$("chat-task-status").textContent=data.chatTaskClaimed?xt("claimStatus"):xt("chatTask");$("chat-task-claim").disabled=data.chatTaskClaimed;$("chat-task-claim").textContent=data.chatTaskClaimed?xt("received"):xt("checkMembership");$("bot-task-status").textContent=data.botTaskClaimed?xt("claimStatus"):xt("botTask");$("bot-task-claim").disabled=data.botTaskClaimed;$("bot-task-claim").textContent=data.botTaskClaimed?xt("received"):xt("claim30Button");}
+ try{const data=await api("/api/bonus");spins=data.spins;render();updateBonusStreak(data.claimed?data.streak:data.nextDay-1);$("bonus-reward").textContent=data.claimed?xt("bonusToday"):xt("todaySpins").replace("{n}",fmt(data.bonusSpins));$("bonus-claim").disabled=data.claimed;$("bonus-claim").dataset.claimed=data.claimed?"true":"false";$("bonus-claim").textContent=data.claimed?xt("claimed"):xt("claimButton")+" +"+fmt(data.bonusSpins)+" 🎰";if(bonusCountdownTimer)clearInterval(bonusCountdownTimer);if(data.claimed){updateBonusCountdown();bonusCountdownTimer=setInterval(updateBonusCountdown,1000);}$("bonus-status").textContent=data.claimed?xt("comeTomorrow"):xt("bonusStreak");}
  catch(error){$("bonus-status").textContent=error.message||xt("errorBonus");}
 }
 $("nav-bonus").addEventListener("click",openBonus);
-async function claimChannelTask(buttonId,statusId,task){const button=$(buttonId);button.disabled=true;try{const data=await api("/api/bonus/task/claim",{task});spins=data.spins;render();button.textContent=xt("received");$(statusId).textContent=data.alreadyClaimed?xt("alreadyReward"):xt("rewardAdded");if(data.amount)rewardToast(data.amount);}catch(error){$(statusId).textContent=error.message||xt("checkFail");button.disabled=false;}}$("channel-task-claim").addEventListener("click",()=>claimChannelTask("channel-task-claim","channel-task-status","subscribe_iaaras20"));$("private-channel-task-claim").addEventListener("click",()=>claimChannelTask("private-channel-task-claim","private-channel-task-status","subscribe_private_channel"));$("chat-task-claim").addEventListener("click",()=>claimChannelTask("chat-task-claim","chat-task-status","join_chat_iaaras2"));$("bot-task-claim").addEventListener("click",()=>claimChannelTask("bot-task-claim","bot-task-status","visit_iaaras20bot"));
 $("bonus-claim").addEventListener("click",async()=>{const button=$("bonus-claim");button.disabled=true;try{const data=await api("/api/bonus/claim",{});spins=data.spins;points=data.points;render();$("bonus-streak").textContent=data.streak;$("bonus-reward").textContent=xt("receivedSpins").replace("{n}",fmt(data.amount));$("bonus-status").textContent=xt("bonusNext");button.dataset.claimed="true";updateBonusCountdown();if(bonusCountdownTimer)clearInterval(bonusCountdownTimer);bonusCountdownTimer=setInterval(updateBonusCountdown,1000);rewardToast(data.amount);}catch(error){toast(error.message);button.disabled=false;openBonus();}});
 $("bonus-modal").addEventListener("click",event=>{const closeButton=event.target.closest("[data-close-bonus]");if(closeButton){event.preventDefault();event.stopPropagation();$("bonus-modal").classList.add("hidden");return;}if(event.target===$("bonus-modal"))$("bonus-modal").classList.add("hidden");},true);
 document.querySelectorAll("[data-close-bonus]").forEach(button=>button.addEventListener("click",event=>{event.preventDefault();event.stopPropagation();$("bonus-modal").classList.add("hidden");}));
