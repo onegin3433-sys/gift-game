@@ -443,7 +443,7 @@ async function animateWinningGiftCells(grid,winningLines){
        }
       }));
      };
-     window.setTimeout(startAnimation,row===0?120:0);
+     window.setTimeout(startAnimation,col===0?120:0);
     });
     player.on("complete",restore);
     player.on("error",({error}={})=>{console.error("Telegram TGS renderer error:",error);restore();});
@@ -533,7 +533,7 @@ async function animateWinningVapurrCells(grid,winningLines){
        window.setTimeout(()=>{if(!restored)img.hidden=true;},110);
       }));
      };
-     window.setTimeout(startAnimation,row===0?120:0);
+     window.setTimeout(startAnimation,col===0?120:0);
     });
     handle.on("complete",restore);
     handle.on("error",({error}={})=>{console.error("Vapurr TGS animation error:",error);restore();});
@@ -621,7 +621,7 @@ async function animateWinningHelmetCells(grid,winningLines){
        window.setTimeout(()=>{if(!restored)img.hidden=true;},110);
       }));
      };
-     window.setTimeout(startAnimation,row===0?120:0);
+     window.setTimeout(startAnimation,col===0?120:0);
     });
     handle.on("complete",restore);
     handle.on("error",({error}={})=>{console.error("Aphrodite TGS animation error:",error);restore();});
@@ -709,7 +709,7 @@ async function animateWinningRoadApeCells(grid,winningLines){
        window.setTimeout(()=>{if(!restored)img.hidden=true;},110);
       }));
      };
-     window.setTimeout(startAnimation,row===0?120:0);
+     window.setTimeout(startAnimation,col===0?120:0);
     });
     handle.on("complete",restore);
     handle.on("error",({error}={})=>{console.error("Road Ape TGS animation error:",error);restore();});
