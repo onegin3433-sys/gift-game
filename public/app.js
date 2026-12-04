@@ -1060,8 +1060,22 @@ async function animateWinningSnoopClubDawgCells(grid,winningLines){
  }catch(error){console.error("Snoop Club Dawg TGS animation failed:",error);}
 }
 
-function showWinningLines(){
- stopGiftAnimations();
+function showWinningLines(winningLines=[]){
+ document.querySelectorAll(".reel-cell.winner-pink-cell").forEach(cell=>cell.classList.remove("winner-pink-cell"));
+ const paylines=[
+  [[0,0],[0,1],[0,2]],[[1,0],[1,1],[1,2]],[[2,0],[2,1],[2,2]],
+  [[0,0],[1,1],[2,2]],[[2,0],[1,1],[0,2]]
+ ];
+ const winningCells=new Set();
+ for(const line of winningLines||[]){
+  const coords=paylines[Number(line.id)];
+  if(!coords)continue;
+  for(const [row,col] of coords)winningCells.add(row+":"+col);
+ }
+ for(const key of winningCells){
+  const [row,col]=key.split(":").map(Number);
+  $("reel-"+col)?.children[row]?.classList.add("winner-pink-cell");
+ }
 }
 $("spin").addEventListener("click",async()=>{
  if(busy)return;
