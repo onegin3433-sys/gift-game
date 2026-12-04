@@ -346,6 +346,7 @@ function warmRedoTgsRenderer(){
 function stopGiftAnimations(){
  stopVapurrAnimations();
  stopHelmetAnimations();
+ stopRoadApeAnimations();
  document.querySelectorAll(".reel-cell.redo-animation-active").forEach(cell=>{
   if(cell._redoFallbackTimer){clearTimeout(cell._redoFallbackTimer);cell._redoFallbackTimer=null;}
   try{cell._redoDestroy?.();}catch{}
@@ -618,14 +619,14 @@ async function animateWinningHelmetCells(grid,winningLines){
 }
 
 function stopRoadApeAnimations(){
- document.querySelectorAll(".reel-cell.roadApe-animation-active").forEach(cell=>{
+ document.querySelectorAll(".reel-cell.road-ape-animation-active").forEach(cell=>{
   if(cell._roadApeFallbackTimer){clearTimeout(cell._roadApeFallbackTimer);cell._roadApeFallbackTimer=null;}
   try{cell._roadApeDestroy?.();}catch{}
   cell._roadApeDestroy=null;
   cell._roadApeAnimation=null;
-  cell.querySelector(".roadApe-animation-layer")?.remove();
-  cell.classList.remove("roadApe-animation-active");
-  const img=cell.querySelector("img.roadApe-symbol-image");
+  cell.querySelector(".road-ape-animation-layer")?.remove();
+  cell.classList.remove("road-ape-animation-active");
+  const img=cell.querySelector("img.road-ape-symbol-image");
   if(img){img.hidden=false;img.style.opacity="1";img.style.removeProperty("transition");}
  });
 }
@@ -649,14 +650,14 @@ async function animateWinningRoadApeCells(grid,winningLines){
    const [row,col]=key.split(":").map(Number);
    const cell=$("reel-"+col)?.children[row];
    const base=cell?.querySelector(".symbol-pulse")||cell;
-   const img=cell?.querySelector("img.roadApe-symbol-image");
+   const img=cell?.querySelector("img.road-ape-symbol-image");
    if(!cell||!base||!img)continue;
    const layer=document.createElement("span");
-   layer.className="roadApe-animation-layer";
+   layer.className="road-ape-animation-layer";
    layer.setAttribute("aria-hidden","true");
    layer.style.cssText="position:absolute;inset:0;width:100%;height:100%;z-index:5;display:block;overflow:hidden;pointer-events:none;";
    base.appendChild(layer);
-   cell.classList.add("roadApe-animation-active");
+   cell.classList.add("road-ape-animation-active");
    let restored=false,started=false,destroyPlayer=null,handle=null;
    const restore=()=>{
     if(restored)return;
@@ -666,7 +667,7 @@ async function animateWinningRoadApeCells(grid,winningLines){
     cell._roadApeDestroy=null;
     cell._roadApeAnimation=null;
     layer.remove();
-    cell.classList.remove("roadApe-animation-active");
+    cell.classList.remove("road-ape-animation-active");
     img.hidden=false;
     img.style.opacity="1";
     img.style.removeProperty("transition");
