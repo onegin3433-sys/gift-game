@@ -241,11 +241,11 @@ const EARLY_ADOPTER_STATIC_SRC="https://tg.me/api/media/gift-art/jollychimp/mode
  const EARLY_ADOPTER_ANIM_SRC="https://cdn.changes.tg/gifts/models/Jolly%20Chimp/Early%20Adopter.tgs";
  const MALIBU_STATIC_SRC="https://tg.me/api/media/gift-art/toybear/model.I_2hFF6OTR2pJtJDHo51CH1qUxOllR2pQCe1K_82SI25O6Y4KuLJV_dJs8KmYgFC.webp";
  const MALIBU_ANIM_SRC="https://cdn.changes.tg/gifts/models/Toy%20Bear/Malibu.tgs";
- const FROGWAVE_STATIC_SRC="https://tg.me/api/media/gift-art/kissedfrog/model.NcQat0Aas-XH_ib6kv4FfG4XbOBvRklB2s3yYxocczS2rHR1hrBalxRpw9y9iUGI.webp";
+ const FROGWAVE_STATIC_SRC="https://tg.me/api/media/gift-art/kissedfrog/model.NcQat0Aas-XH_ib6kv4FfG4XbOBvRklB2s3yYxocczS2rHR1hrBalxRpw9y9iUGI.webp?v=giftgame-frogwave-20261204-3";
  const FROGWAVE_ANIM_SRC="https://cdn.changes.tg/gifts/models/Kissed%20Frog/Frogwave.tgs";
- const VAPURR_STATIC_SRC="https://tg.me/api/media/gift-art/scaredcat/model.bUP0pTQJyP3Nmq-UZtzGjoURp0FMh7rBmKfjfqfMbe93oeXNBYTBe88sv_koiJw8.webp";
+ const VAPURR_STATIC_SRC="https://tg.me/api/media/gift-art/scaredcat/model.bUP0pTQJyP3Nmq-UZtzGjoURp0FMh7rBmKfjfqfMbe93oeXNBYTBe88sv_koiJw8.webp?v=giftgame-vapurr-20261204-3";
 const VAPURR_ANIM_SRC="https://cdn.changes.tg/gifts/models/Scared%20Cat/Vapurr.tgs";
-const ROAD_APE_STATIC_SRC="https://cdn.changes.tg/gifts/models/Low%20Rider/png/Road%20Ape.png?v=giftgame-road-ape-20261204-1";
+const ROAD_APE_STATIC_SRC="https://cdn.changes.tg/gifts/models/Low%20Rider/png/Road%20Ape.png?v=giftgame-road-ape-20261204-3";
 const ROAD_APE_ANIM_SRC="https://cdn.changes.tg/gifts/models/Low%20Rider/Road%20Ape.tgs?v=giftgame-road-ape-20261204-1";
 const APHRODITE_STATIC_SRC="https://cdn.changes.tg/gifts/models/Heroic%20Helmet/png/Aphrodite.png?v=giftgame-aphrodite-20261204-1";
 const APHRODITE_ANIM_SRC="https://cdn.changes.tg/gifts/models/Heroic%20Helmet/Aphrodite.tgs?v=giftgame-aphrodite-20261204-1";
