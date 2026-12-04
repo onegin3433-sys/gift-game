@@ -15,16 +15,24 @@ es:{title:"REGLAS DEL JUEGO",intro:"¡Alineá tres símbolos iguales en cualquie
 };
 
 function syncRulesSymbolArtwork(){
- const sources={clover:FROGWAVE_STATIC_SRC,seven:VAPURR_STATIC_SRC,bell:ROAD_APE_STATIC_SRC};
- for(const [key,src] of Object.entries(sources)){
+ const sources={
+  clover:{src:FROGWAVE_STATIC_SRC+"&rules-art=rebuilt-20261204-1",alt:"Kissed Frog — Frogwave"},
+  seven:{src:VAPURR_STATIC_SRC+"&rules-art=rebuilt-20261204-1",alt:"Scared Cat — Vapurr"},
+  bell:{src:ROAD_APE_STATIC_SRC+"&rules-art=rebuilt-20261204-1",alt:"Low Rider — Road Ape"}
+ };
+ for(const [key,item] of Object.entries(sources)){
   const label=document.querySelector('[data-rule="'+key+'"]');
-  const image=label?.closest(".rules-symbol")?.querySelector("img");
-  if(image && image.getAttribute("src")!==src){
-   image.setAttribute("src",src);
-   image.removeAttribute("srcset");
-   image.loading="eager";
-   image.decoding="async";
-  }
+  const card=label?.closest(".rules-symbol");
+  if(!card)continue;
+  card.querySelectorAll("img").forEach(image=>image.remove());
+  const image=document.createElement("img");
+  image.className="rules-artwork rules-artwork-"+key;
+  image.alt=item.alt;
+  image.loading="eager";
+  image.decoding="async";
+  image.referrerPolicy="no-referrer";
+  image.src=item.src;
+  card.insertBefore(image,label);
  }
 }
 function applyLanguage(){
