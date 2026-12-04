@@ -9,9 +9,9 @@ const I18N={"ru":{"welcome":"ТВОЯ УДАЧА НАЧИНАЕТСЯ ЗДЕСЬ
 let language=["ru","en","es"].includes(localStorage.getItem("giftgame-language"))?localStorage.getItem("giftgame-language"):"es";
 const tr=key=>I18N[language]?.[key]||I18N.ru[key]||key;
 const RULES_I18N={
-ru:{title:"ПРАВИЛА ИГРЫ",intro:"Собери три одинаковых символа на одной из пяти линий и получи Gift Coins!",how:"КАК НАЧИСЛЯЮТСЯ GIFT COINS",step1:"Каждый запуск барабанов расходует один спин.",step2:"На каждой из пяти линий проверяются три символа.",step3:"За совпадение начисляются Gift Coins по коэффициенту символа.",step4:"Выигрыши по нескольким линиям складываются.",example:"<b>Пример:</b> три 🍒 на линии = <strong>8 Gift Coins</strong> за один спин.",table:"ТАБЛИЦА ВЫИГРЫШЕЙ",cherry:"Вишни",lemon:"Лимон",grape:"Toy Bear Malibu",clover:"Frogwave",bell:"Колокольчик",diamond:"Бриллиант",seven:"Vapurr",joker:"Джокер",jokerInfo:"<b>🃏 Джокер — универсальный символ.</b> Он заменяет недостающий символ. Если на линии выпали только джокеры, комбинация рассчитывается как Vapurr — ×45.",foot:"Gift Coins начисляются только за выигрыш. Если комбинации нет, игрок не получает Gift Coins, но спин расходуется. Gift Coins нельзя тратить на спины или ставки."},
-en:{title:"GAME RULES",intro:"Match three identical symbols on any of the five paylines to earn Gift Coins!",how:"HOW GIFT COINS ARE AWARDED",step1:"Each spin uses one available spin.",step2:"Three symbols are checked on each of the five paylines.",step3:"Matching symbols award Gift Coins using the symbol multiplier.",step4:"Gift Coins from multiple winning lines are added together.",example:"<b>Example:</b> three 🍒 on a line = <strong>8 Gift Coins</strong> for one spin.",table:"PAYOUT TABLE",cherry:"Cherries",lemon:"Lemon",grape:"Toy Bear Malibu",clover:"Frogwave",bell:"Bell",diamond:"Diamond",seven:"Vapurr",joker:"Joker",jokerInfo:"<b>🃏 The Joker is a wild symbol.</b> It replaces a missing symbol. If a payline contains only Jokers, the combination pays as Vapurr — ×45.",foot:"Gift Coins are awarded only for winning combinations. If there is no win, no Gift Coins are earned, but the spin is still used. Gift Coins cannot be spent on spins or bets."},
-es:{title:"REGLAS DEL JUEGO",intro:"¡Alineá tres símbolos iguales en cualquiera de las cinco líneas para ganar Gift Coins!",how:"CÓMO SE OTORGAN LOS GIFT COINS",step1:"Cada giro consume un giro disponible.",step2:"Se comprueban tres símbolos en cada una de las cinco líneas.",step3:"Las combinaciones ganadoras otorgan Gift Coins según el multiplicador del símbolo.",step4:"Los Gift Coins de varias líneas ganadoras se suman.",example:"<b>Ejemplo:</b> tres 🍒 en una línea = <strong>8 Gift Coins</strong> por un giro.",table:"TABLA DE PREMIOS",cherry:"Cerezas",lemon:"Limón",grape:"Toy Bear Malibu",clover:"Frogwave",bell:"Campana",diamond:"Diamante",seven:"Vapurr",joker:"Comodín",jokerInfo:"<b>🃏 El comodín es un símbolo universal.</b> Reemplaza el símbolo que falta. Si una línea tiene solo comodines, paga como Vapurr — ×45.",foot:"Los Gift Coins se otorgan solo por combinaciones ganadoras. Si no hay premio, no se reciben Gift Coins, pero el giro se consume. Los Gift Coins no se pueden usar para jugar ni apostar."}
+ru:{title:"ПРАВИЛА ИГРЫ",intro:"Собери три одинаковых символа на одной из пяти линий и получи Gift Coins!",how:"КАК НАЧИСЛЯЮТСЯ GIFT COINS",step1:"Каждый запуск барабанов расходует один спин.",step2:"На каждой из пяти линий проверяются три символа.",step3:"За совпадение начисляются Gift Coins по коэффициенту символа.",step4:"Выигрыши по нескольким линиям складываются.",example:"<b>Пример:</b> три 🍒 на линии = <strong>8 Gift Coins</strong> за один спин.",table:"ТАБЛИЦА ВЫИГРЫШЕЙ",cherry:"Вишни",lemon:"Jolly Chimp Early Adopter",grape:"Toy Bear Malibu",clover:"Frogwave",bell:"Колокольчик",diamond:"Бриллиант",seven:"Vapurr",joker:"Джокер",jokerInfo:"<b>🃏 Джокер — универсальный символ.</b> Он заменяет недостающий символ. Если на линии выпали только джокеры, комбинация рассчитывается как Vapurr — ×45.",foot:"Gift Coins начисляются только за выигрыш. Если комбинации нет, игрок не получает Gift Coins, но спин расходуется. Gift Coins нельзя тратить на спины или ставки."},
+en:{title:"GAME RULES",intro:"Match three identical symbols on any of the five paylines to earn Gift Coins!",how:"HOW GIFT COINS ARE AWARDED",step1:"Each spin uses one available spin.",step2:"Three symbols are checked on each of the five paylines.",step3:"Matching symbols award Gift Coins using the symbol multiplier.",step4:"Gift Coins from multiple winning lines are added together.",example:"<b>Example:</b> three 🍒 on a line = <strong>8 Gift Coins</strong> for one spin.",table:"PAYOUT TABLE",cherry:"Cherries",lemon:"Jolly Chimp Early Adopter",grape:"Toy Bear Malibu",clover:"Frogwave",bell:"Bell",diamond:"Diamond",seven:"Vapurr",joker:"Joker",jokerInfo:"<b>🃏 The Joker is a wild symbol.</b> It replaces a missing symbol. If a payline contains only Jokers, the combination pays as Vapurr — ×45.",foot:"Gift Coins are awarded only for winning combinations. If there is no win, no Gift Coins are earned, but the spin is still used. Gift Coins cannot be spent on spins or bets."},
+es:{title:"REGLAS DEL JUEGO",intro:"¡Alineá tres símbolos iguales en cualquiera de las cinco líneas para ganar Gift Coins!",how:"CÓMO SE OTORGAN LOS GIFT COINS",step1:"Cada giro consume un giro disponible.",step2:"Se comprueban tres símbolos en cada una de las cinco líneas.",step3:"Las combinaciones ganadoras otorgan Gift Coins según el multiplicador del símbolo.",step4:"Los Gift Coins de varias líneas ganadoras se suman.",example:"<b>Ejemplo:</b> tres 🍒 en una línea = <strong>8 Gift Coins</strong> por un giro.",table:"TABLA DE PREMIOS",cherry:"Cerezas",lemon:"Jolly Chimp Early Adopter",grape:"Toy Bear Malibu",clover:"Frogwave",bell:"Campana",diamond:"Diamante",seven:"Vapurr",joker:"Comodín",jokerInfo:"<b>🃏 El comodín es un símbolo universal.</b> Reemplaza el símbolo que falta. Si una línea tiene solo comodines, paga como Vapurr — ×45.",foot:"Los Gift Coins se otorgan solo por combinaciones ganadoras. Si no hay premio, no se reciben Gift Coins, pero el giro se consume. Los Gift Coins no se pueden usar para jugar ni apostar."}
 };
 
 function applyLanguage(){
@@ -235,7 +235,9 @@ async function init(){
  }
 }
 function randomSymbol(){return symbols[Math.floor(Math.random()*symbols.length)];}
-const MALIBU_STATIC_SRC="https://tg.me/api/media/gift-art/toybear/model.I_2hFF6OTR2pJtJDHo51CH1qUxOllR2pQCe1K_82SI25O6Y4KuLJV_dJs8KmYgFC.webp";
+const EARLY_ADOPTER_STATIC_SRC="https://tg.me/api/media/gift-art/jollychimp/model.9N68TU7l0Q_zlH-_E_xt8BuEQXiPWrb6_FFS-_nKw2FDZkzIjYojKl-mW_I9JfnB.webp";
+ const EARLY_ADOPTER_ANIM_SRC="https://cdn.changes.tg/gifts/models/Jolly%20Chimp/Early%20Adopter.tgs";
+ const MALIBU_STATIC_SRC="https://tg.me/api/media/gift-art/toybear/model.I_2hFF6OTR2pJtJDHo51CH1qUxOllR2pQCe1K_82SI25O6Y4KuLJV_dJs8KmYgFC.webp";
  const MALIBU_ANIM_SRC="https://cdn.changes.tg/gifts/models/Toy%20Bear/Malibu.tgs";
  const FROGWAVE_STATIC_SRC="https://tg.me/api/media/gift-art/kissedfrog/model.NcQat0Aas-XH_ib6kv4FfG4XbOBvRklB2s3yYxocczS2rHR1hrBalxRpw9y9iUGI.webp";
  const FROGWAVE_ANIM_SRC="https://cdn.changes.tg/gifts/models/Kissed%20Frog/Frogwave.tgs";
@@ -250,6 +252,7 @@ function symbolHTML(symbol){
  const key=raw.replace(/\uFE0F/g,"").trim();
  if(key==="🍀")return '<img class="reel-symbol-image clover-symbol-image frogwave-symbol-image" src="'+FROGWAVE_STATIC_SRC+'" data-static-src="'+FROGWAVE_STATIC_SRC+'" alt="Frogwave">';
   if(key==="🍇")return '<img class="reel-symbol-image grape-symbol-image malibu-symbol-image" src="'+MALIBU_STATIC_SRC+'" data-static-src="'+MALIBU_STATIC_SRC+'" alt="Toy Bear Malibu">';
+  if(key==="🍋")return '<img class="reel-symbol-image lemon-symbol-image early-adopter-symbol-image" src="'+EARLY_ADOPTER_STATIC_SRC+'" data-static-src="'+EARLY_ADOPTER_STATIC_SRC+'" alt="Jolly Chimp Early Adopter">';
   if(key==="🃏")return '<img class="reel-symbol-image joker-symbol-image" src="https://api.changes.tg/model/Resistance%20Dog/VPN.png" alt="Resistance Dog VPN">';
  if(raw==="7️⃣"||key==="7⃣")return '<img class="reel-symbol-image vapurr-symbol-image" src="'+VAPURR_STATIC_SRC+'" data-static-src="'+VAPURR_STATIC_SRC+'" alt="Vapurr">';
  if(key==="🔔")return '<img class="reel-symbol-image bell-symbol-image road-ape-symbol-image" src="'+ROAD_APE_STATIC_SRC+'" data-static-src="'+ROAD_APE_STATIC_SRC+'" alt="Road Ape">';
@@ -876,6 +879,82 @@ async function animateWinningMalibuCells(grid,winningLines){
  }catch(error){console.error("Malibu TGS animation failed:",error);}
 }
 
+async function animateWinningEarlyAdopterCells(grid,winningLines){
+ const paylines=[
+  [[0,0],[0,1],[0,2]],[[1,0],[1,1],[1,2]],[[2,0],[2,1],[2,2]],
+  [[0,0],[1,1],[2,2]],[[2,0],[1,1],[0,2]]
+ ];
+ const cells=new Set();
+ for(const line of winningLines||[]){
+  const coords=paylines[Number(line.id)];
+  if(!coords)continue;
+  for(const [row,col] of coords){
+   if(String(grid?.[row]?.[col]??"").trim()==="🍋")cells.add(row+":"+col);
+  }
+ }
+ if(!cells.size)return;
+ try{
+  const createPlayer=await getRedoTgsPlayer();
+  for(const key of cells){
+   const [row,col]=key.split(":").map(Number);
+   const cell=$("reel-"+col)?.children[row];
+   const base=cell?.querySelector(".symbol-pulse")||cell;
+   const img=cell?.querySelector("img.earlyAdopter-symbol-image");
+   if(!cell||!base||!img)continue;
+   const layer=document.createElement("span");
+   layer.className="earlyAdopter-animation-layer";
+   layer.setAttribute("aria-hidden","true");
+   layer.style.cssText="position:absolute;inset:0;width:100%;height:100%;z-index:5;display:block;overflow:hidden;pointer-events:none;";
+   base.appendChild(layer);
+   cell.classList.add("earlyAdopter-animation-active");
+   let restored=false,started=false,destroyPlayer=null,handle=null;
+   const restore=()=>{
+    if(restored)return;
+    restored=true;
+    if(cell._earlyAdopterFallbackTimer){clearTimeout(cell._earlyAdopterFallbackTimer);cell._earlyAdopterFallbackTimer=null;}
+    try{destroyPlayer?.();}catch{}
+    cell._earlyAdopterDestroy=null;
+    cell._earlyAdopterAnimation=null;
+    layer.remove();
+    cell.classList.remove("earlyAdopter-animation-active");
+    img.hidden=false;
+    img.style.opacity="1";
+    img.style.removeProperty("transition");
+   };
+   cell._earlyAdopterFallbackTimer=window.setTimeout(restore,9000);
+   try{
+    const instance=createPlayer(layer,{src:EARLY_ADOPTER_ANIM_SRC,loop:false,autoplay:false,forceRender:true});
+    handle=instance.tlottie;
+    destroyPlayer=instance.destroy;
+    cell._earlyAdopterAnimation=handle;
+    cell._earlyAdopterDestroy=destroyPlayer;
+    if(!handle)throw new Error("Early Adopter TGS player instance was not created");
+    handle.on("load",()=>{
+     if(restored||cell._earlyAdopterAnimation!==handle||started)return;
+     started=true;
+     const canvas=layer.querySelector("canvas");
+     if(!canvas){restore();return;}
+     canvas.style.cssText="position:absolute!important;left:50%!important;top:50%!important;width:86%!important;height:86%!important;max-width:86%!important;max-height:86%!important;aspect-ratio:1/1!important;object-fit:contain!important;display:block!important;opacity:0!important;transition:opacity 90ms linear!important;transform:translate(-50%,-50%)!important;";
+     const startAnimation=()=>{
+      if(restored||cell._earlyAdopterAnimation!==handle)return;
+      handle.play();
+      requestAnimationFrame(()=>requestAnimationFrame(()=>{
+       if(restored||cell._earlyAdopterAnimation!==handle)return;
+       canvas.style.opacity="1";
+       img.style.transition="opacity 90ms linear";
+       img.style.opacity="0";
+       window.setTimeout(()=>{if(!restored)img.hidden=true;},110);
+      }));
+     };
+     window.setTimeout(startAnimation,col===0?120:0);
+    });
+    handle.on("complete",restore);
+    handle.on("error",({error}={})=>{console.error("Early Adopter TGS animation error:",error);restore();});
+   }catch(error){restore();throw error;}
+  }
+ }catch(error){console.error("Early Adopter TGS animation failed:",error);}
+}
+
 function showWinningLines(lines){
  stopGiftAnimations();
  document.querySelectorAll(".payline").forEach(line=>line.classList.remove("won","pulse"));
@@ -928,6 +1007,7 @@ $("spin").addEventListener("click",async()=>{
   animateWinningRoadApeCells(data.grid,data.winningLines);
   animateWinningFrogwaveCells(data.grid,data.winningLines);
   animateWinningMalibuCells(data.grid,data.winningLines);
+  animateWinningEarlyAdopterCells(data.grid,data.winningLines);
   spins=data.spins;points=data.points;
   if(data.winningLines?.length){
    if(soundEnabled)winSound();
