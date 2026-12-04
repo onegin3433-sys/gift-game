@@ -302,10 +302,36 @@ function startReels(){
   strip.classList.remove("stopping");
   strip.style.transition="none";
   strip.style.transform="translate3d(0,0,0)";
-  strip.style.animation="";
+  strip.style.animation="none";
   void strip.offsetHeight;
   strip.classList.add("spinning");
   strips.push(strip);
+
+  // Ramp up from a visible, gentle start into a fast continuous reel loop.
+  if(typeof strip.animate==="function"){
+   const ramp=strip.animate(
+    [
+     {transform:"translate3d(0,0,0)"},
+     {transform:"translate3d(0,-50%,0)"}
+    ],
+    {duration:760,easing:"cubic-bezier(.35,0,.85,.35)",fill:"forwards"}
+   );
+   strip._spinAnimation=ramp;
+   ramp.onfinish=()=>{
+    if(strip._spinAnimation!==ramp||!strip.classList.contains("spinning"))return;
+    const loopAnimation=strip.animate(
+     [
+      {transform:"translate3d(0,-50%,0)"},
+      {transform:"translate3d(0,-100%,0)"}
+     ],
+     {duration:260,easing:"linear",iterations:Infinity}
+    );
+    strip._spinAnimation=loopAnimation;
+    ramp.cancel();
+   };
+  }else{
+   strip.style.animation="";
+  }
  }
  return strips;
 }
