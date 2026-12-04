@@ -202,7 +202,7 @@ body{margin:0;background:radial-gradient(ellipse at 50% 0%,#382052,#160e28 48%,#
  grid-template-rows:none!important;
  height:max-content!important;
  transform:translate3d(0,0,0);
- animation:reel-roll .16s linear infinite!important;
+ animation:reel-roll .72s linear infinite!important;
 }
 .reels .reel-strip.spinning .reel-cell{
  animation:none!important;
