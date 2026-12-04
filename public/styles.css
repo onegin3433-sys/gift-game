@@ -1242,3 +1242,6 @@ body{background:radial-gradient(ellipse at 50% 0%,#211536 0%,#080611 72%)!import
  line-height:1!important;
  font-weight:900!important;
 }
+
+/* Keep every modal/tab heading consistently turquoise, including nested accent spans. */
+.modal h2,.modal h2 span,.modal h3,.modal h3 span{color:var(--cyber-cyan)!important;text-shadow:0 0 12px #31f5ff66!important}
