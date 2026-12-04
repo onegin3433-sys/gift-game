@@ -1082,12 +1082,13 @@ $("spin").addEventListener("click",async()=>{
  if(!tg?.initData){toast(tr("openTelegram"));return;}
  if(spins<1){toast(xt("noSpins"));return;}
  busy=true;
- render();
  stopGiftAnimations();
  showWinningLines([]);
  $("result").textContent=tr("spinning");
  const spinStartedAt=Date.now();
+ // Start reel motion before the UI refresh so the first frame appears immediately.
  const strips=startReels();
+ render();
  if(soundEnabled){audio();startSpinSound();}
  try{
   
