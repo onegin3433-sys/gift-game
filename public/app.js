@@ -431,15 +431,19 @@ async function animateWinningGiftCells(grid,winningLines){
      if(!canvas){restore();return;}
      canvas.style.cssText="position:absolute!important;left:50%!important;top:50%!important;width:86%!important;height:86%!important;max-width:86%!important;max-height:86%!important;aspect-ratio:1/1!important;object-fit:contain!important;display:block!important;opacity:0!important;transition:opacity 90ms linear!important;transform:translate(-50%,-50%)!important;";
      if(img){img.hidden=false;img.style.transition="opacity 90ms linear";img.style.opacity="1";}
-     player.play();
-     requestAnimationFrame(()=>requestAnimationFrame(()=>{
+     const startAnimation=()=>{
       if(restored||cell._redoAnimation!==handle)return;
-      canvas.style.opacity="1";
-      if(img){
-       img.style.opacity="0";
-       window.setTimeout(()=>{if(!restored)img.hidden=true;},110);
-      }
-     }));
+      player.play();
+      requestAnimationFrame(()=>requestAnimationFrame(()=>{
+       if(restored||cell._redoAnimation!==handle)return;
+       canvas.style.opacity="1";
+       if(img){
+        img.style.opacity="0";
+        window.setTimeout(()=>{if(!restored)img.hidden=true;},110);
+       }
+      }));
+     };
+     window.setTimeout(startAnimation,row===0?120:0);
     });
     player.on("complete",restore);
     player.on("error",({error}={})=>{console.error("Telegram TGS renderer error:",error);restore();});
@@ -518,14 +522,18 @@ async function animateWinningVapurrCells(grid,winningLines){
      if(!canvas){restore();return;}
      /* Match the known-working Joker TGS startup sequence. */
      canvas.style.cssText="position:absolute!important;left:50%!important;top:50%!important;width:86%!important;height:86%!important;max-width:86%!important;max-height:86%!important;aspect-ratio:1/1!important;object-fit:contain!important;display:block!important;opacity:0!important;transition:opacity 90ms linear!important;transform:translate(-50%,-50%)!important;";
-     handle.play();
-     requestAnimationFrame(()=>requestAnimationFrame(()=>{
+     const startAnimation=()=>{
       if(restored||cell._vapurrAnimation!==handle)return;
-      canvas.style.opacity="1";
-      img.style.transition="opacity 90ms linear";
-      img.style.opacity="0";
-      window.setTimeout(()=>{if(!restored)img.hidden=true;},110);
-     }));
+      handle.play();
+      requestAnimationFrame(()=>requestAnimationFrame(()=>{
+       if(restored||cell._vapurrAnimation!==handle)return;
+       canvas.style.opacity="1";
+       img.style.transition="opacity 90ms linear";
+       img.style.opacity="0";
+       window.setTimeout(()=>{if(!restored)img.hidden=true;},110);
+      }));
+     };
+     window.setTimeout(startAnimation,row===0?120:0);
     });
     handle.on("complete",restore);
     handle.on("error",({error}={})=>{console.error("Vapurr TGS animation error:",error);restore();});
@@ -602,14 +610,18 @@ async function animateWinningHelmetCells(grid,winningLines){
      const canvas=layer.querySelector("canvas");
      if(!canvas){restore();return;}
      canvas.style.cssText="position:absolute!important;left:50%!important;top:50%!important;width:86%!important;height:86%!important;max-width:86%!important;max-height:86%!important;aspect-ratio:1/1!important;object-fit:contain!important;display:block!important;opacity:0!important;transition:opacity 90ms linear!important;transform:translate(-50%,-50%)!important;";
-     handle.play();
-     requestAnimationFrame(()=>requestAnimationFrame(()=>{
+     const startAnimation=()=>{
       if(restored||cell._helmetAnimation!==handle)return;
-      canvas.style.opacity="1";
-      img.style.transition="opacity 90ms linear";
-      img.style.opacity="0";
-      window.setTimeout(()=>{if(!restored)img.hidden=true;},110);
-     }));
+      handle.play();
+      requestAnimationFrame(()=>requestAnimationFrame(()=>{
+       if(restored||cell._helmetAnimation!==handle)return;
+       canvas.style.opacity="1";
+       img.style.transition="opacity 90ms linear";
+       img.style.opacity="0";
+       window.setTimeout(()=>{if(!restored)img.hidden=true;},110);
+      }));
+     };
+     window.setTimeout(startAnimation,row===0?120:0);
     });
     handle.on("complete",restore);
     handle.on("error",({error}={})=>{console.error("Aphrodite TGS animation error:",error);restore();});
@@ -686,14 +698,18 @@ async function animateWinningRoadApeCells(grid,winningLines){
      const canvas=layer.querySelector("canvas");
      if(!canvas){restore();return;}
      canvas.style.cssText="position:absolute!important;left:50%!important;top:50%!important;width:86%!important;height:86%!important;max-width:86%!important;max-height:86%!important;aspect-ratio:1/1!important;object-fit:contain!important;display:block!important;opacity:0!important;transition:opacity 90ms linear!important;transform:translate(-50%,-50%)!important;";
-     handle.play();
-     requestAnimationFrame(()=>requestAnimationFrame(()=>{
+     const startAnimation=()=>{
       if(restored||cell._roadApeAnimation!==handle)return;
-      canvas.style.opacity="1";
-      img.style.transition="opacity 90ms linear";
-      img.style.opacity="0";
-      window.setTimeout(()=>{if(!restored)img.hidden=true;},110);
-     }));
+      handle.play();
+      requestAnimationFrame(()=>requestAnimationFrame(()=>{
+       if(restored||cell._roadApeAnimation!==handle)return;
+       canvas.style.opacity="1";
+       img.style.transition="opacity 90ms linear";
+       img.style.opacity="0";
+       window.setTimeout(()=>{if(!restored)img.hidden=true;},110);
+      }));
+     };
+     window.setTimeout(startAnimation,row===0?120:0);
     });
     handle.on("complete",restore);
     handle.on("error",({error}={})=>{console.error("Road Ape TGS animation error:",error);restore();});
