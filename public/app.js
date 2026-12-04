@@ -235,6 +235,8 @@ async function init(){
  }
 }
 function randomSymbol(){return symbols[Math.floor(Math.random()*symbols.length)];}
+const SNOOP_CLUB_DAWG_STATIC_SRC="https://cdn.changes.tg/gifts/models/Snoop%20Dogg/png/Club%20Dawg.png?v=giftgame-snoop-club-dawg-20261204-1";
+const SNOOP_CLUB_DAWG_ANIM_SRC="https://cdn.changes.tg/gifts/models/Snoop%20Dogg/Club%20Dawg.tgs?v=giftgame-snoop-club-dawg-20261204-1";
 const EARLY_ADOPTER_STATIC_SRC="https://tg.me/api/media/gift-art/jollychimp/model.9N68TU7l0Q_zlH-_E_xt8BuEQXiPWrb6_FFS-_nKw2FDZkzIjYojKl-mW_I9JfnB.webp";
  const EARLY_ADOPTER_ANIM_SRC="https://cdn.changes.tg/gifts/models/Jolly%20Chimp/Early%20Adopter.tgs";
  const MALIBU_STATIC_SRC="https://tg.me/api/media/gift-art/toybear/model.I_2hFF6OTR2pJtJDHo51CH1qUxOllR2pQCe1K_82SI25O6Y4KuLJV_dJs8KmYgFC.webp";
@@ -250,6 +252,7 @@ const APHRODITE_ANIM_SRC="https://cdn.changes.tg/gifts/models/Heroic%20Helmet/Ap
 function symbolHTML(symbol){
  const raw=String(symbol??"").trim();
  const key=raw.replace(/\uFE0F/g,"").trim();
+ if(key==="🍒")return '<img class="reel-symbol-image cherry-symbol-image snoop-club-dawg-symbol-image" src="'+SNOOP_CLUB_DAWG_STATIC_SRC+'" data-static-src="'+SNOOP_CLUB_DAWG_STATIC_SRC+'" alt="Snoop Dogg Club Dawg">';
  if(key==="🍀")return '<img class="reel-symbol-image clover-symbol-image frogwave-symbol-image" src="'+FROGWAVE_STATIC_SRC+'" data-static-src="'+FROGWAVE_STATIC_SRC+'" alt="Frogwave">';
   if(key==="🍇")return '<img class="reel-symbol-image grape-symbol-image malibu-symbol-image" src="'+MALIBU_STATIC_SRC+'" data-static-src="'+MALIBU_STATIC_SRC+'" alt="Toy Bear Malibu">';
   if(key==="🍋")return '<img class="reel-symbol-image lemon-symbol-image early-adopter-symbol-image" src="'+EARLY_ADOPTER_STATIC_SRC+'" data-static-src="'+EARLY_ADOPTER_STATIC_SRC+'" alt="Jolly Chimp Early Adopter">';
@@ -340,6 +343,7 @@ function warmRedoTgsRenderer(){
   fetch(MALIBU_ANIM_SRC,{mode:"cors",cache:"force-cache"}).catch(()=>{});
   fetch(FROGWAVE_ANIM_SRC,{mode:"cors",cache:"force-cache"}).catch(()=>{});
   fetch(EARLY_ADOPTER_ANIM_SRC,{mode:"cors",cache:"force-cache"}).catch(()=>{});
+  fetch(SNOOP_CLUB_DAWG_ANIM_SRC,{mode:"cors",cache:"force-cache"}).catch(()=>{});
  getRedoTgsPlayer().then(createPlayer=>{
   const host=document.createElement("span");
   host.style.cssText="position:fixed;left:-10000px;top:-10000px;width:64px;height:64px;overflow:hidden;visibility:hidden;pointer-events:none;";
@@ -958,6 +962,82 @@ async function animateWinningEarlyAdopterCells(grid,winningLines){
  }catch(error){console.error("Early Adopter TGS animation failed:",error);}
 }
 
+async function animateWinningSnoopClubDawgCells(grid,winningLines){
+ const paylines=[
+  [[0,0],[0,1],[0,2]],[[1,0],[1,1],[1,2]],[[2,0],[2,1],[2,2]],
+  [[0,0],[1,1],[2,2]],[[2,0],[1,1],[0,2]]
+ ];
+ const cells=new Set();
+ for(const line of winningLines||[]){
+  const coords=paylines[Number(line.id)];
+  if(!coords)continue;
+  for(const [row,col] of coords){
+   if(String(grid?.[row]?.[col]??"").trim()==="🍒")cells.add(row+":"+col);
+  }
+ }
+ if(!cells.size)return;
+ try{
+  const createPlayer=await getRedoTgsPlayer();
+  for(const key of cells){
+   const [row,col]=key.split(":").map(Number);
+   const cell=$("reel-"+col)?.children[row];
+   const base=cell?.querySelector(".symbol-pulse")||cell;
+   const img=cell?.querySelector("img.snoop-club-dawg-symbol-image");
+   if(!cell||!base||!img)continue;
+   const layer=document.createElement("span");
+   layer.className="snoop-club-dawg-animation-layer";
+   layer.setAttribute("aria-hidden","true");
+   layer.style.cssText="position:absolute;inset:0;width:100%;height:100%;z-index:5;display:block;overflow:hidden;pointer-events:none;";
+   base.appendChild(layer);
+   cell.classList.add("snoop-club-dawg-animation-active");
+   let restored=false,started=false,destroyPlayer=null,handle=null;
+   const restore=()=>{
+    if(restored)return;
+    restored=true;
+    if(cell._snoopClubDawgFallbackTimer){clearTimeout(cell._snoopClubDawgFallbackTimer);cell._snoopClubDawgFallbackTimer=null;}
+    try{destroyPlayer?.();}catch{}
+    cell._snoopClubDawgDestroy=null;
+    cell._snoopClubDawgAnimation=null;
+    layer.remove();
+    cell.classList.remove("snoop-club-dawg-animation-active");
+    img.hidden=false;
+    img.style.opacity="1";
+    img.style.removeProperty("transition");
+   };
+   cell._snoopClubDawgFallbackTimer=window.setTimeout(restore,9000);
+   try{
+    const instance=createPlayer(layer,{src:SNOOP_CLUB_DAWG_ANIM_SRC,loop:false,autoplay:false,forceRender:true});
+    handle=instance.tlottie;
+    destroyPlayer=instance.destroy;
+    cell._snoopClubDawgAnimation=handle;
+    cell._snoopClubDawgDestroy=destroyPlayer;
+    if(!handle)throw new Error("Snoop Club Dawg TGS player instance was not created");
+    handle.on("load",()=>{
+     if(restored||cell._snoopClubDawgAnimation!==handle||started)return;
+     started=true;
+     const canvas=layer.querySelector("canvas");
+     if(!canvas){restore();return;}
+     canvas.style.cssText="position:absolute!important;left:50%!important;top:50%!important;width:86%!important;height:86%!important;max-width:86%!important;max-height:86%!important;aspect-ratio:1/1!important;object-fit:contain!important;display:block!important;opacity:0!important;transition:opacity 90ms linear!important;transform:translate(-50%,-50%)!important;";
+     const startAnimation=()=>{
+      if(restored||cell._snoopClubDawgAnimation!==handle)return;
+      handle.play();
+      requestAnimationFrame(()=>requestAnimationFrame(()=>{
+       if(restored||cell._snoopClubDawgAnimation!==handle)return;
+       canvas.style.opacity="1";
+       img.style.transition="opacity 90ms linear";
+       img.style.opacity="0";
+       window.setTimeout(()=>{if(!restored)img.hidden=true;},110);
+      }));
+     };
+     window.setTimeout(startAnimation,col===0?120:0);
+    });
+    handle.on("complete",restore);
+    handle.on("error",({error}={})=>{console.error("Snoop Club Dawg TGS animation error:",error);restore();});
+   }catch(error){restore();throw error;}
+  }
+ }catch(error){console.error("Snoop Club Dawg TGS animation failed:",error);}
+}
+
 function showWinningLines(lines){
  stopGiftAnimations();
  document.querySelectorAll(".payline").forEach(line=>line.classList.remove("won","pulse"));
@@ -1011,6 +1091,7 @@ $("spin").addEventListener("click",async()=>{
   animateWinningFrogwaveCells(data.grid,data.winningLines);
   animateWinningMalibuCells(data.grid,data.winningLines);
   animateWinningEarlyAdopterCells(data.grid,data.winningLines);
+  animateWinningSnoopClubDawgCells(data.grid,data.winningLines);
   spins=data.spins;points=data.points;
   if(data.winningLines?.length){
    if(soundEnabled)winSound();
