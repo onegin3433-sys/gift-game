@@ -465,21 +465,20 @@ body{
 @media(max-width:380px){.rules-card{padding:20px 14px}.rules-symbols{gap:6px}.rules-symbol{padding:8px 2px}.rules-symbol span{font-size:10px}}
 
 
-/* Rules payout icons: show only the circular portrait medallions, not square image backplates.
-   Cherry, grape and Joker already have the correct appearance and remain untouched. */
-.rules-symbol:nth-child(2) img,
+/* Rules payout artwork: show the complete original gift images.
+   Do not crop them into circular portrait masks. */
 .rules-symbol:nth-child(4) img,
 .rules-symbol:nth-child(5) img,
-.rules-symbol:nth-child(6) img,
 .rules-symbol:nth-child(7) img{
- width:clamp(42px,13vw,68px)!important;
- height:clamp(42px,13vw,68px)!important;
+ width:clamp(48px,15vw,76px)!important;
+ height:clamp(48px,15vw,76px)!important;
  aspect-ratio:1/1!important;
- object-fit:cover!important;
+ object-fit:contain!important;
  object-position:center!important;
- border-radius:50%!important;
- clip-path:circle(50% at 50% 50%)!important;
- -webkit-clip-path:circle(50% at 50% 50%)!important;
+ border-radius:0!important;
+ clip-path:none!important;
+ -webkit-clip-path:none!important;
+ background:transparent!important;
 }
 
 /* Loader: keep the artwork still; animate only the neon progress ring around it. */
