@@ -237,8 +237,8 @@ async function init(){
 function randomSymbol(){return symbols[Math.floor(Math.random()*symbols.length)];}
 const VAPURR_STATIC_SRC="https://tg.me/api/media/gift-art/scaredcat/model.bUP0pTQJyP3Nmq-UZtzGjoURp0FMh7rBmKfjfqfMbe93oeXNBYTBe88sv_koiJw8.webp";
 const VAPURR_ANIM_SRC="https://cdn.changes.tg/gifts/models/Scared%20Cat/Vapurr.tgs";
-const HELMET_STATIC_SRC="https://cdn.changes.tg/gifts/models/Heroic%20Helmet/png/Original.png";
-const HELMET_ANIM_SRC="https://cdn.changes.tg/gifts/models/Heroic%20Helmet/Original.tgs";
+const HELMET_STATIC_SRC="https://cdn.changes.tg/gifts/models/Heroic%20Helmet/png/Original.png?v=giftgame-helmet-20261204-2";
+const HELMET_ANIM_SRC="https://cdn.changes.tg/gifts/models/Heroic%20Helmet/Original.tgs?v=giftgame-helmet-20261204-2";
 function symbolHTML(symbol){
  const raw=String(symbol??"").trim();
  const key=raw.replace(/\uFE0F/g,"").trim();
