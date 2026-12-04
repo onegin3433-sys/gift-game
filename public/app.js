@@ -314,7 +314,7 @@ function startReels(){
      {transform:"translate3d(0,0,0)"},
      {transform:"translate3d(0,-50%,0)"}
     ],
-    {duration:760,easing:"cubic-bezier(.35,0,.85,.35)",fill:"forwards"}
+    {duration:760,easing:"cubic-bezier(.35,0,.812,.35)",fill:"forwards"}
    );
    strip._spinAnimation=ramp;
    ramp.onfinish=()=>{
@@ -324,7 +324,7 @@ function startReels(){
       {transform:"translate3d(0,-50%,0)"},
       {transform:"translate3d(0,-100%,0)"}
      ],
-     {duration:260,easing:"linear",iterations:Infinity}
+     {duration:220,easing:"linear",iterations:Infinity}
     );
     strip._spinAnimation=loopAnimation;
     ramp.cancel();
