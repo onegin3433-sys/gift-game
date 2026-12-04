@@ -14,6 +14,19 @@ en:{title:"GAME RULES",intro:"Match three identical symbols on any of the five p
 es:{title:"REGLAS DEL JUEGO",intro:"¡Alineá tres símbolos iguales en cualquiera de las cinco líneas para ganar Gift Coins!",how:"CÓMO SE OTORGAN LOS GIFT COINS",step1:"Cada giro consume un giro disponible.",step2:"Se comprueban tres símbolos en cada una de las cinco líneas.",step3:"Las combinaciones ganadoras otorgan Gift Coins según el multiplicador del símbolo.",step4:"Los Gift Coins de varias líneas ganadoras se suman.",example:"<b>Ejemplo:</b> tres 🍒 en una línea = <strong>8 Gift Coins</strong> por un giro.",table:"TABLA DE PREMIOS",cherry:"Snoop Dogg",lemon:"Jolly Chimp",grape:"Toy Bear",clover:"Kissed Frog",bell:"Low Rider",diamond:"Heroic Helmet",seven:"Scared Cat",joker:"Resistance Dog",jokerInfo:"<b>WILD es un símbolo universal.</b> Sustituye cualquier símbolo que falte en una combinación ganadora. Si una línea contiene solo WILD, paga como Scared Cat — ×45.",foot:"Los Gift Coins se otorgan solo por combinaciones ganadoras. Si no hay premio, no se reciben Gift Coins, pero el giro se consume. Los Gift Coins no se pueden usar para jugar ni apostar."}
 };
 
+function syncRulesSymbolArtwork(){
+ const sources={clover:FROGWAVE_STATIC_SRC,seven:VAPURR_STATIC_SRC,bell:ROAD_APE_STATIC_SRC};
+ for(const [key,src] of Object.entries(sources)){
+  const label=document.querySelector('[data-rule="'+key+'"]');
+  const image=label?.closest(".rules-symbol")?.querySelector("img");
+  if(image && image.getAttribute("src")!==src){
+   image.setAttribute("src",src);
+   image.removeAttribute("srcset");
+   image.loading="eager";
+   image.decoding="async";
+  }
+ }
+}
 function applyLanguage(){
  document.documentElement.lang=language;
  const map={
@@ -34,6 +47,7 @@ function applyLanguage(){
  document.querySelectorAll("[data-rule]").forEach(el=>{const key=el.dataset.rule;const value=RULES_I18N[language]?.[key]??RULES_I18N.en[key];if(value!==undefined)el.innerHTML=value;});
  $("language-select").value=language;
  localizeExtended();
+ syncRulesSymbolArtwork();
 }
 
 const EXTRA_I18N={
