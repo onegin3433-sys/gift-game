@@ -1100,7 +1100,7 @@ $("spin").addEventListener("click",async()=>{
   if(data.winningLines?.length){
    if(soundEnabled)winSound();
    vibrate([90,45,150]);
-   $("result").innerHTML=tr("win")+" +"+fmt(data.payout)+" <img class=\\"points-coin\\" src=\\"/redo-mascot.webp?v=20261203-3\\" alt=\\"\\" aria-hidden=\\"true\\"> Gift Coins";
+   $("result").innerHTML=tr("win")+" +"+fmt(data.payout)+' <img class="points-coin" src="/redo-mascot.webp?v=20261203-3" alt="" aria-hidden="true"> Gift Coins';
    const winFloat=$("win-float");if(winFloat){winFloat.innerHTML=`+${fmt(data.payout)} <img src="/redo-mascot.webp?v=20261203-3" alt=""> <span>GC</span>`;winFloat.classList.remove("show");void winFloat.offsetWidth;winFloat.classList.add("show");window.setTimeout(()=>winFloat.classList.remove("show"),1550);}
   }else{
    if(soundEnabled)loseSound();
