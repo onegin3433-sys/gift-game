@@ -127,9 +127,12 @@ jobs:
         run: |
           set -euo pipefail
           test -n "$BOT_TOKEN" || (echo "Missing GitHub secret BOT_TOKEN"; exit 1)
+          BOT_USERNAME="$(curl --fail --silent --show-error "https://api.telegram.org/bot${BOT_TOKEN}/getMe" | jq -er '.result.username')"
+          test -n "$BOT_USERNAME"
           WEBHOOK_SECRET="$(openssl rand -hex 32)"
           echo "::add-mask::$WEBHOOK_SECRET"
           printf '%s' "$BOT_TOKEN" | npx wrangler secret put BOT_TOKEN
+          printf '%s' "$BOT_USERNAME" | npx wrangler secret put BOT_USERNAME
           printf '%s' "$WEBHOOK_SECRET" | npx wrangler secret put WEBHOOK_SECRET
           if [ -n "$ADMIN_TELEGRAM_ID" ]; then
             printf '%s' "$ADMIN_TELEGRAM_ID" | npx wrangler secret put ADMIN_TELEGRAM_ID
