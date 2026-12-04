@@ -237,6 +237,8 @@ async function init(){
 function randomSymbol(){return symbols[Math.floor(Math.random()*symbols.length)];}
 const VAPURR_STATIC_SRC="https://tg.me/api/media/gift-art/scaredcat/model.bUP0pTQJyP3Nmq-UZtzGjoURp0FMh7rBmKfjfqfMbe93oeXNBYTBe88sv_koiJw8.webp";
 const VAPURR_ANIM_SRC="https://cdn.changes.tg/gifts/models/Scared%20Cat/Vapurr.tgs";
+const ROAD_APE_STATIC_SRC="https://cdn.changes.tg/gifts/models/Low%20Rider/png/Road%20Ape.png?v=giftgame-road-ape-20261204-1";
+const ROAD_APE_ANIM_SRC="https://cdn.changes.tg/gifts/models/Low%20Rider/Road%20Ape.tgs?v=giftgame-road-ape-20261204-1";
 const APHRODITE_STATIC_SRC="https://cdn.changes.tg/gifts/models/Heroic%20Helmet/png/Aphrodite.png?v=giftgame-aphrodite-20261204-1";
 const APHRODITE_ANIM_SRC="https://cdn.changes.tg/gifts/models/Heroic%20Helmet/Aphrodite.tgs?v=giftgame-aphrodite-20261204-1";
 function symbolHTML(symbol){
@@ -244,6 +246,7 @@ function symbolHTML(symbol){
  const key=raw.replace(/\uFE0F/g,"").trim();
  if(key==="🃏")return '<img class="reel-symbol-image joker-symbol-image" src="https://api.changes.tg/model/Resistance%20Dog/VPN.png" alt="Resistance Dog VPN">';
  if(raw==="7️⃣"||key==="7⃣")return '<img class="reel-symbol-image vapurr-symbol-image" src="'+VAPURR_STATIC_SRC+'" data-static-src="'+VAPURR_STATIC_SRC+'" alt="Vapurr">';
+ if(key==="🔔")return '<img class="reel-symbol-image bell-symbol-image road-ape-symbol-image" src="'+ROAD_APE_STATIC_SRC+'" data-static-src="'+ROAD_APE_STATIC_SRC+'" alt="Road Ape">';
  if(key==="💎")return '<img class="reel-symbol-image helmet-symbol-image" src="'+APHRODITE_STATIC_SRC+'" data-static-src="'+APHRODITE_STATIC_SRC+'" alt="Aphrodite">';
  return key;
 }
@@ -324,6 +327,7 @@ function warmRedoTgsRenderer(){
  /* Preload gift animations before the first winning spin, not at reveal time. */
  fetch(VAPURR_ANIM_SRC,{mode:"cors",cache:"force-cache"}).catch(()=>{});
  fetch(APHRODITE_ANIM_SRC,{mode:"cors",cache:"force-cache"}).catch(()=>{});
+ fetch(ROAD_APE_ANIM_SRC,{mode:"cors",cache:"force-cache"}).catch(()=>{});
  getRedoTgsPlayer().then(createPlayer=>{
   const host=document.createElement("span");
   host.style.cssText="position:fixed;left:-10000px;top:-10000px;width:64px;height:64px;overflow:hidden;visibility:hidden;pointer-events:none;";
@@ -613,6 +617,90 @@ async function animateWinningHelmetCells(grid,winningLines){
  }catch(error){console.error("Aphrodite TGS animation failed:",error);}
 }
 
+function stopRoadApeAnimations(){
+ document.querySelectorAll(".reel-cell.roadApe-animation-active").forEach(cell=>{
+  if(cell._roadApeFallbackTimer){clearTimeout(cell._roadApeFallbackTimer);cell._roadApeFallbackTimer=null;}
+  try{cell._roadApeDestroy?.();}catch{}
+  cell._roadApeDestroy=null;
+  cell._roadApeAnimation=null;
+  cell.querySelector(".roadApe-animation-layer")?.remove();
+  cell.classList.remove("roadApe-animation-active");
+  const img=cell.querySelector("img.roadApe-symbol-image");
+  if(img){img.hidden=false;img.style.opacity="1";img.style.removeProperty("transition");}
+ });
+}
+async function animateWinningRoadApeCells(grid,winningLines){
+ const paylines=[
+  [[0,0],[0,1],[0,2]],[[1,0],[1,1],[1,2]],[[2,0],[2,1],[2,2]],
+  [[0,0],[1,1],[2,2]],[[2,0],[1,1],[0,2]]
+ ];
+ const cells=new Set();
+ for(const line of winningLines||[]){
+  const coords=paylines[Number(line.id)];
+  if(!coords)continue;
+  for(const [row,col] of coords){
+   if(String(grid?.[row]?.[col]??"").trim()==="🔔")cells.add(row+":"+col);
+  }
+ }
+ if(!cells.size)return;
+ try{
+  const createPlayer=await getRedoTgsPlayer();
+  for(const key of cells){
+   const [row,col]=key.split(":").map(Number);
+   const cell=$("reel-"+col)?.children[row];
+   const base=cell?.querySelector(".symbol-pulse")||cell;
+   const img=cell?.querySelector("img.roadApe-symbol-image");
+   if(!cell||!base||!img)continue;
+   const layer=document.createElement("span");
+   layer.className="roadApe-animation-layer";
+   layer.setAttribute("aria-hidden","true");
+   layer.style.cssText="position:absolute;inset:0;width:100%;height:100%;z-index:5;display:block;overflow:hidden;pointer-events:none;";
+   base.appendChild(layer);
+   cell.classList.add("roadApe-animation-active");
+   let restored=false,started=false,destroyPlayer=null,handle=null;
+   const restore=()=>{
+    if(restored)return;
+    restored=true;
+    if(cell._roadApeFallbackTimer){clearTimeout(cell._roadApeFallbackTimer);cell._roadApeFallbackTimer=null;}
+    try{destroyPlayer?.();}catch{}
+    cell._roadApeDestroy=null;
+    cell._roadApeAnimation=null;
+    layer.remove();
+    cell.classList.remove("roadApe-animation-active");
+    img.hidden=false;
+    img.style.opacity="1";
+    img.style.removeProperty("transition");
+   };
+   cell._roadApeFallbackTimer=window.setTimeout(restore,9000);
+   try{
+    const instance=createPlayer(layer,{src:ROAD_APE_ANIM_SRC,loop:false,autoplay:false,forceRender:true});
+    handle=instance.tlottie;
+    destroyPlayer=instance.destroy;
+    cell._roadApeAnimation=handle;
+    cell._roadApeDestroy=destroyPlayer;
+    if(!handle)throw new Error("Road Ape TGS player instance was not created");
+    handle.on("load",()=>{
+     if(restored||cell._roadApeAnimation!==handle||started)return;
+     started=true;
+     const canvas=layer.querySelector("canvas");
+     if(!canvas){restore();return;}
+     canvas.style.cssText="position:absolute!important;left:50%!important;top:50%!important;width:86%!important;height:86%!important;max-width:86%!important;max-height:86%!important;aspect-ratio:1/1!important;object-fit:contain!important;display:block!important;opacity:0!important;transition:opacity 90ms linear!important;transform:translate(-50%,-50%)!important;";
+     handle.play();
+     requestAnimationFrame(()=>requestAnimationFrame(()=>{
+      if(restored||cell._roadApeAnimation!==handle)return;
+      canvas.style.opacity="1";
+      img.style.transition="opacity 90ms linear";
+      img.style.opacity="0";
+      window.setTimeout(()=>{if(!restored)img.hidden=true;},110);
+     }));
+    });
+    handle.on("complete",restore);
+    handle.on("error",({error}={})=>{console.error("Road Ape TGS animation error:",error);restore();});
+   }catch(error){restore();throw error;}
+  }
+ }catch(error){console.error("Road Ape TGS animation failed:",error);}
+}
+
 function showWinningLines(lines){
  stopGiftAnimations();
  document.querySelectorAll(".payline").forEach(line=>line.classList.remove("won","pulse"));
@@ -662,6 +750,7 @@ $("spin").addEventListener("click",async()=>{
   await animateWinningGiftCells(data.grid,data.winningLines);
   animateWinningVapurrCells(data.grid,data.winningLines);
   animateWinningHelmetCells(data.grid,data.winningLines);
+  animateWinningRoadApeCells(data.grid,data.winningLines);
   spins=data.spins;points=data.points;
   if(data.winningLines?.length){
    if(soundEnabled)winSound();
