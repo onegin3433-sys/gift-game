@@ -13,8 +13,8 @@ const WILD_SYMBOL="🃏";
 const PRODUCTS={spins_100:{stars:50,spins:100,title:"100 спинов"},spins_200:{stars:95,spins:200,title:"200 спинов"},spins_300:{stars:135,spins:300,title:"300 спинов"},spins_400:{stars:170,spins:400,title:"400 спинов"},spins_500:{stars:200,spins:500,title:"500 спинов"},vip:{stars:1000,vip:true,title:"VIP навсегда"}};
 const json=(d,s=200)=>new Response(JSON.stringify(d),{status:s,headers:{"Content-Type":"application/json","Cache-Control":"no-store"}});
 const now=()=>Math.floor(Date.now()/1000);
-// TEMPORARY TEST: Diamond is set to 50%; restore the standard distribution after testing.
-const SYMBOL_WEIGHTS=[8,7,7,7,7,6,50,8];
+// TEMPORARY TEST: Bell (Low Rider Road Ape) is set to 50%; restore the standard distribution after testing.
+const SYMBOL_WEIGHTS=[8,7,7,7,50,6,7,8];
 function randomSymbol(){let n=crypto.getRandomValues(new Uint32Array(1))[0]/0x100000000*100;for(let i=0;i<SYMBOLS.length;i++){n-=SYMBOL_WEIGHTS[i];if(n<0)return SYMBOLS[i]}return SYMBOLS[0]}
 async function hmac(key,data){const k=await crypto.subtle.importKey("raw",new TextEncoder().encode(key),{name:"HMAC",hash:"SHA-256"},false,["sign"]);return new Uint8Array(await crypto.subtle.sign("HMAC",k,new TextEncoder().encode(data)))}
 const hex=b=>Array.from(b,x=>x.toString(16).padStart(2,"0")).join("");
