@@ -237,14 +237,14 @@ async function init(){
 function randomSymbol(){return symbols[Math.floor(Math.random()*symbols.length)];}
 const VAPURR_STATIC_SRC="https://tg.me/api/media/gift-art/scaredcat/model.bUP0pTQJyP3Nmq-UZtzGjoURp0FMh7rBmKfjfqfMbe93oeXNBYTBe88sv_koiJw8.webp";
 const VAPURR_ANIM_SRC="https://cdn.changes.tg/gifts/models/Scared%20Cat/Vapurr.tgs";
-const HELMET_STATIC_SRC="https://cdn.changes.tg/gifts/models/Heroic%20Helmet/png/Original.png?v=giftgame-helmet-20261204-2";
-const HELMET_ANIM_SRC="https://cdn.changes.tg/gifts/models/Heroic%20Helmet/Original.tgs?v=giftgame-helmet-20261204-2";
+const APHRODITE_STATIC_SRC="https://cdn.changes.tg/gifts/models/Heroic%20Helmet/png/Aphrodite.png?v=giftgame-aphrodite-20261204-1";
+const APHRODITE_ANIM_SRC="https://cdn.changes.tg/gifts/models/Heroic%20Helmet/Aphrodite.tgs?v=giftgame-aphrodite-20261204-1";
 function symbolHTML(symbol){
  const raw=String(symbol??"").trim();
  const key=raw.replace(/\uFE0F/g,"").trim();
  if(key==="🃏")return '<img class="reel-symbol-image joker-symbol-image" src="https://api.changes.tg/model/Resistance%20Dog/VPN.png" alt="Resistance Dog VPN">';
  if(raw==="7️⃣"||key==="7⃣")return '<img class="reel-symbol-image vapurr-symbol-image" src="'+VAPURR_STATIC_SRC+'" data-static-src="'+VAPURR_STATIC_SRC+'" alt="Vapurr">';
- if(key==="💎")return '<img class="reel-symbol-image helmet-symbol-image" src="'+HELMET_STATIC_SRC+'" data-static-src="'+HELMET_STATIC_SRC+'" alt="Heroic Helmet">';
+ if(key==="💎")return '<img class="reel-symbol-image helmet-symbol-image" src="'+APHRODITE_STATIC_SRC+'" data-static-src="'+APHRODITE_STATIC_SRC+'" alt="Aphrodite">';
  return key;
 }
 function cellsHTML(items){
@@ -323,7 +323,7 @@ function warmRedoTgsRenderer(){
  fetch("/redo-animation.json?v=redo-original-telegram-tgs-1",{cache:"force-cache"}).catch(()=>{});
  /* Preload gift animations before the first winning spin, not at reveal time. */
  fetch(VAPURR_ANIM_SRC,{mode:"cors",cache:"force-cache"}).catch(()=>{});
- fetch(HELMET_ANIM_SRC,{mode:"cors",cache:"force-cache"}).catch(()=>{});
+ fetch(APHRODITE_ANIM_SRC,{mode:"cors",cache:"force-cache"}).catch(()=>{});
  getRedoTgsPlayer().then(createPlayer=>{
   const host=document.createElement("span");
   host.style.cssText="position:fixed;left:-10000px;top:-10000px;width:64px;height:64px;overflow:hidden;visibility:hidden;pointer-events:none;";
@@ -585,12 +585,12 @@ async function animateWinningHelmetCells(grid,winningLines){
    };
    cell._helmetFallbackTimer=window.setTimeout(restore,9000);
    try{
-    const instance=createPlayer(layer,{src:HELMET_ANIM_SRC,loop:false,autoplay:false,forceRender:true});
+    const instance=createPlayer(layer,{src:APHRODITE_ANIM_SRC,loop:false,autoplay:false,forceRender:true});
     handle=instance.tlottie;
     destroyPlayer=instance.destroy;
     cell._helmetAnimation=handle;
     cell._helmetDestroy=destroyPlayer;
-    if(!handle)throw new Error("Heroic Helmet TGS player instance was not created");
+    if(!handle)throw new Error("Aphrodite TGS player instance was not created");
     handle.on("load",()=>{
      if(restored||cell._helmetAnimation!==handle||started)return;
      started=true;
@@ -607,10 +607,10 @@ async function animateWinningHelmetCells(grid,winningLines){
      }));
     });
     handle.on("complete",restore);
-    handle.on("error",({error}={})=>{console.error("Heroic Helmet TGS animation error:",error);restore();});
+    handle.on("error",({error}={})=>{console.error("Aphrodite TGS animation error:",error);restore();});
    }catch(error){restore();throw error;}
   }
- }catch(error){console.error("Heroic Helmet TGS animation failed:",error);}
+ }catch(error){console.error("Aphrodite TGS animation failed:",error);}
 }
 
 function showWinningLines(lines){
