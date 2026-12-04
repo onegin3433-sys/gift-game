@@ -1182,3 +1182,62 @@ body{background:radial-gradient(ellipse at 50% 0%,#211536 0%,#080611 72%)!import
  padding:0!important;
 }
 /* Keep the card itself neutral; no image-specific medallion/backplate treatment. */
+
+
+/* Rules cards: clean gift artwork, consistent labels and aligned payouts. */
+.rules-card .rules-symbol{
+ display:grid!important;
+ grid-template-rows:68px 34px 26px!important;
+ justify-items:center!important;
+ align-items:center!important;
+ align-content:start!important;
+ gap:3px!important;
+ min-height:145px!important;
+ box-sizing:border-box!important;
+ padding:9px 4px 8px!important;
+}
+.rules-card .rules-symbol img,
+.rules-card .rules-symbol:nth-child(n) img{
+ display:block!important;
+ width:64px!important;
+ height:64px!important;
+ max-width:100%!important;
+ aspect-ratio:1/1!important;
+ object-fit:contain!important;
+ object-position:center!important;
+ border:0!important;
+ border-radius:0!important;
+ background:transparent!important;
+ box-shadow:none!important;
+ filter:none!important;
+ padding:0!important;
+ margin:0!important;
+}
+.rules-card .rules-symbol span{
+ display:flex!important;
+ align-items:center!important;
+ justify-content:center!important;
+ width:100%!important;
+ min-width:0!important;
+ height:34px!important;
+ margin:0!important;
+ padding:0 2px!important;
+ font-size:10px!important;
+ line-height:1.15!important;
+ font-weight:700!important;
+ text-align:center!important;
+ overflow-wrap:anywhere!important;
+}
+.rules-card .rules-symbol b,
+.rules-card .rules-symbol.joker-rule b{
+ display:flex!important;
+ align-items:center!important;
+ justify-content:center!important;
+ width:100%!important;
+ height:26px!important;
+ margin:0!important;
+ padding:0!important;
+ font-size:16px!important;
+ line-height:1!important;
+ font-weight:900!important;
+}
