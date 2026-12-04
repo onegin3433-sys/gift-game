@@ -914,35 +914,35 @@ async function animateWinningEarlyAdopterCells(grid,winningLines){
    const restore=()=>{
     if(restored)return;
     restored=true;
-    if(cell._early-adopterFallbackTimer){clearTimeout(cell._early-adopterFallbackTimer);cell._early-adopterFallbackTimer=null;}
+    if(cell._earlyAdopterFallbackTimer){clearTimeout(cell._earlyAdopterFallbackTimer);cell._earlyAdopterFallbackTimer=null;}
     try{destroyPlayer?.();}catch{}
-    cell._early-adopterDestroy=null;
-    cell._early-adopterAnimation=null;
+    cell._earlyAdopterDestroy=null;
+    cell._earlyAdopterAnimation=null;
     layer.remove();
     cell.classList.remove("early-adopter-animation-active");
     img.hidden=false;
     img.style.opacity="1";
     img.style.removeProperty("transition");
    };
-   cell._early-adopterFallbackTimer=window.setTimeout(restore,9000);
+   cell._earlyAdopterFallbackTimer=window.setTimeout(restore,9000);
    try{
     const instance=createPlayer(layer,{src:EARLY_ADOPTER_ANIM_SRC,loop:false,autoplay:false,forceRender:true});
     handle=instance.tlottie;
     destroyPlayer=instance.destroy;
-    cell._early-adopterAnimation=handle;
-    cell._early-adopterDestroy=destroyPlayer;
+    cell._earlyAdopterAnimation=handle;
+    cell._earlyAdopterDestroy=destroyPlayer;
     if(!handle)throw new Error("Early Adopter TGS player instance was not created");
     handle.on("load",()=>{
-     if(restored||cell._early-adopterAnimation!==handle||started)return;
+     if(restored||cell._earlyAdopterAnimation!==handle||started)return;
      started=true;
      const canvas=layer.querySelector("canvas");
      if(!canvas){restore();return;}
      canvas.style.cssText="position:absolute!important;left:50%!important;top:50%!important;width:86%!important;height:86%!important;max-width:86%!important;max-height:86%!important;aspect-ratio:1/1!important;object-fit:contain!important;display:block!important;opacity:0!important;transition:opacity 90ms linear!important;transform:translate(-50%,-50%)!important;";
      const startAnimation=()=>{
-      if(restored||cell._early-adopterAnimation!==handle)return;
+      if(restored||cell._earlyAdopterAnimation!==handle)return;
       handle.play();
       requestAnimationFrame(()=>requestAnimationFrame(()=>{
-       if(restored||cell._early-adopterAnimation!==handle)return;
+       if(restored||cell._earlyAdopterAnimation!==handle)return;
        canvas.style.opacity="1";
        img.style.transition="opacity 90ms linear";
        img.style.opacity="0";
