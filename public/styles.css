@@ -589,6 +589,7 @@ body{background:radial-gradient(ellipse at 50% 38%,rgba(91,28,112,.24) 0%,transp
 #bonus-modal .modal-card{padding:18px 14px}
 #bonus-modal .eyebrow{margin-bottom:4px}
 #bonus-modal h2{margin:5px 0;font-size:21px}
+#bonus-modal h2{color:var(--cyber-cyan)!important;text-shadow:0 0 12px #31f5ff66}
 #bonus-modal .muted{margin:5px 0 9px;font-size:11px}
 #bonus-modal .bonus-streak{margin:8px 0 12px;padding:9px 12px;font-size:12px}
 #bonus-modal .bonus-streak b{font-size:19px}
