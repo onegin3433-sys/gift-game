@@ -1163,3 +1163,22 @@ body{background:radial-gradient(ellipse at 50% 0%,#211536 0%,#080611 72%)!import
  width:86%!important;height:86%!important;max-width:86%!important;max-height:86%!important;
  transform:translate(-50%,-50%)!important;object-fit:contain!important;
 }
+
+
+/* Rules: every gift portrait uses the same clean, transparent presentation. */
+.rules-symbol img,
+.rules-symbols .rules-symbol img,
+.rules-symbol.joker-rule img{
+ width:clamp(42px,13vw,68px)!important;
+ height:clamp(42px,13vw,68px)!important;
+ aspect-ratio:1/1!important;
+ object-fit:contain!important;
+ object-position:center!important;
+ border:0!important;
+ border-radius:0!important;
+ background:transparent!important;
+ box-shadow:none!important;
+ filter:none!important;
+ padding:0!important;
+}
+/* Keep the card itself neutral; no image-specific medallion/backplate treatment. */
