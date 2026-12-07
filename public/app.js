@@ -296,7 +296,8 @@ function startReels(){
  const strips=[];
  for(let i=0;i<3;i++){
   const strip=$("reel-"+i);
-  const loop=Array.from({length:12},randomSymbol);
+  // Keep the runway compact to reduce DOM/image work at spin start.
+  const loop=Array.from({length:8},randomSymbol);
   strip.innerHTML=cellsHTML([...loop,...loop]);
   if(strip._spinAnimation){strip._spinAnimation.cancel();strip._spinAnimation=null;}
   strip.classList.remove("stopping");
@@ -314,7 +315,7 @@ function startReels(){
      {transform:"translate3d(0,0,0)"},
      {transform:"translate3d(0,-50%,0)"}
     ],
-    {duration:760,easing:"cubic-bezier(.35,0,.812,.35)",fill:"forwards"}
+    {duration:420,easing:"cubic-bezier(.22,.75,.25,1)",fill:"forwards"}
    );
    strip._spinAnimation=ramp;
    ramp.onfinish=()=>{
@@ -324,7 +325,7 @@ function startReels(){
       {transform:"translate3d(0,-50%,0)"},
       {transform:"translate3d(0,-100%,0)"}
      ],
-     {duration:220,easing:"linear",iterations:Infinity}
+     {duration:260,easing:"linear",iterations:Infinity}
     );
     strip._spinAnimation=loopAnimation;
     ramp.cancel();
