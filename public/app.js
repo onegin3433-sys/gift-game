@@ -130,7 +130,7 @@ function setLanguage(value){if(!["ru","en","es","ar","zh"].includes(value))retur
 
 let spins=0,points=0,busy=false,vipActive=false;
 let soundEnabled=localStorage.getItem("giftgame-sound")!=="0",vibrationEnabled=localStorage.getItem("giftgame-vibration")!=="0",audioContext=null,spinSoundTimer=null;
-function vibrate(pattern){if(vibrationEnabled&&navigator.vibrate)navigator.vibrate(pattern);}
+function vibrate(pattern){if(!vibrationEnabled)return;try{tg?.HapticFeedback?.impactOccurred("medium");}catch{}if(navigator.vibrate)navigator.vibrate(pattern);}
 function refreshUtilityButtons(){const s=$("sound-toggle"),v=$("vibration-toggle");if(s){s.textContent=soundEnabled?"🔊":"🔇";s.classList.toggle("muted",!soundEnabled);s.setAttribute("aria-label",soundEnabled?xt("soundEnabled"):xt("soundDisabled"));s.title=soundEnabled?xt("soundEnabled"):xt("soundDisabled");}if(v){v.textContent=vibrationEnabled?"📳":"📴";v.classList.toggle("muted",!vibrationEnabled);v.setAttribute("aria-label",vibrationEnabled?xt("vibEnabled"):xt("vibDisabled"));v.title=vibrationEnabled?xt("vibEnabled"):xt("vibDisabled");}}
 function audio(){
  const Ctx=window.AudioContext||window.webkitAudioContext;
@@ -1114,6 +1114,7 @@ $("spin").addEventListener("click",async()=>{
  if(busy)return;
  if(!tg?.initData){toast(tr("openTelegram"));return;}
  if(spins<1){toast(xt("noSpins"));return;}
+ vibrate(35);
  busy=true;
  stopGiftAnimations();
  showWinningLines([]);
