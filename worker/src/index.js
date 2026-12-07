@@ -73,14 +73,15 @@ if(path==="/api/shop/invoice"&&req.method==="POST"){const b=await req.json(),pro
 if(path==="/api/stats"&&req.method==="GET"){const u=await env.DB.prepare("SELECT spins,points,created_at FROM users WHERE telegram_id=?").bind(id).first();const s=await env.DB.prepare("SELECT COUNT(*) AS total_spins,SUM(CASE WHEN payout>0 THEN 1 ELSE 0 END) AS wins,COALESCE(SUM(payout),0) AS total_won,COALESCE(MAX(payout),0) AS biggest_win FROM spins WHERE telegram_id=?").bind(id).first();return json({spins:u.spins,points:u.points,joinedAt:u.created_at,totalSpins:s.total_spins||0,wins:s.wins||0,totalWon:s.total_won||0,biggestWin:s.biggest_win||0})}
 if(path==="/api/top"&&req.method==="GET"){
  const period=["all","month","week"].includes(url.searchParams.get("period"))?url.searchParams.get("period"):"all";
+ const adminId=String(env.ADMIN_TELEGRAM_ID||"");
  let r;
  if(period==="all"){
-  r=await env.DB.prepare("SELECT first_name,photo_url,points AS score,vip_active FROM users ORDER BY points DESC,created_at ASC LIMIT 50").all();
+  r=await env.DB.prepare("SELECT first_name,photo_url,points AS score,vip_active FROM users WHERE telegram_id<>? ORDER BY points DESC,created_at ASC LIMIT 50").bind(adminId).all();
  }else{
   const d=new Date(),start=new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),1));
   if(period==="week"){const day=(d.getUTCDay()+6)%7;start.setUTCDate(d.getUTCDate()-day)}
   const since=Math.floor(start.getTime()/1000);
-  r=await env.DB.prepare("SELECT u.first_name,u.photo_url,u.vip_active,COALESCE(SUM(s.payout),0) AS score FROM users u LEFT JOIN spins s ON s.telegram_id=u.telegram_id AND s.created_at>=? GROUP BY u.telegram_id HAVING score>0 ORDER BY score DESC,u.created_at ASC LIMIT 50").bind(since).all();
+  r=await env.DB.prepare("SELECT u.first_name,u.photo_url,u.vip_active,COALESCE(SUM(s.payout),0) AS score FROM users u LEFT JOIN spins s ON s.telegram_id=u.telegram_id AND s.created_at>=? WHERE u.telegram_id<>? GROUP BY u.telegram_id HAVING score>0 ORDER BY score DESC,u.created_at ASC LIMIT 50").bind(since,adminId).all();
  }
  return json({period,players:(r.results||[]).map((p,i)=>({rank:i+1,name:p.first_name||"Игрок",photoUrl:p.photo_url||"",points:p.score||0,vip:!!p.vip_active}))});
 }
