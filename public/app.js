@@ -385,6 +385,18 @@ function getRedoTgsPlayer(){
  return redoTgsPlayerPromise;
 }
 
+// Telegram WebViews can fire TGS "load" just before the canvas is attached.
+// Wait for the actual canvas rather than dropping the winning-skin animation.
+async function waitForTgsCanvas(layer,isCurrent){
+ for(let attempt=0;attempt<45;attempt++){
+  if(!isCurrent())return null;
+  const canvas=layer.querySelector("canvas");
+  if(canvas)return canvas;
+  await new Promise(resolve=>requestAnimationFrame(resolve));
+ }
+ return null;
+}
+
 // Warm up the Telegram TGS renderer before the first winning spin.
 let redoTgsWarmupStarted=false;
 function warmRedoTgsRenderer(){
@@ -495,11 +507,10 @@ async function animateWinningGiftCells(grid,winningLines){
     cell._redoDestroy=destroyPlayer;
     const player=handle;
     if(!player)throw new Error("TGS player instance was not created");
-    player.on("load",()=>{
+    player.on("load",async()=>{
      if(restored||cell._redoAnimation!==handle||started)return;
      started=true;
-     const canvas=layer.querySelector("canvas");
-     if(!canvas){restore();return;}
+     const canvas=await waitForTgsCanvas(layer,()=>!restored&&cell.isConnected);if(!canvas){restore();return;}
      canvas.style.cssText="position:absolute!important;left:50%!important;top:50%!important;width:86%!important;height:86%!important;max-width:86%!important;max-height:86%!important;aspect-ratio:1/1!important;object-fit:contain!important;display:block!important;opacity:0!important;transition:opacity 90ms linear!important;transform:translate(-50%,-50%)!important;";
      if(img){img.hidden=false;img.style.transition="opacity 90ms linear";img.style.opacity="1";}
      const startAnimation=()=>{
@@ -586,11 +597,10 @@ async function animateWinningVapurrCells(grid,winningLines){
     cell._vapurrAnimation=handle;
     cell._vapurrDestroy=destroyPlayer;
     if(!handle)throw new Error("Vapurr TGS player instance was not created");
-    handle.on("load",()=>{
+    handle.on("load",async()=>{
      if(restored||cell._vapurrAnimation!==handle||started)return;
      started=true;
-     const canvas=layer.querySelector("canvas");
-     if(!canvas){restore();return;}
+     const canvas=await waitForTgsCanvas(layer,()=>!restored&&cell.isConnected);if(!canvas){restore();return;}
      /* Match the known-working Joker TGS startup sequence. */
      canvas.style.cssText="position:absolute!important;left:50%!important;top:50%!important;width:86%!important;height:86%!important;max-width:86%!important;max-height:86%!important;aspect-ratio:1/1!important;object-fit:contain!important;display:block!important;opacity:0!important;transition:opacity 90ms linear!important;transform:translate(-50%,-50%)!important;";
      const startAnimation=()=>{
@@ -675,11 +685,10 @@ async function animateWinningHelmetCells(grid,winningLines){
     cell._helmetAnimation=handle;
     cell._helmetDestroy=destroyPlayer;
     if(!handle)throw new Error("Aphrodite TGS player instance was not created");
-    handle.on("load",()=>{
+    handle.on("load",async()=>{
      if(restored||cell._helmetAnimation!==handle||started)return;
      started=true;
-     const canvas=layer.querySelector("canvas");
-     if(!canvas){restore();return;}
+     const canvas=await waitForTgsCanvas(layer,()=>!restored&&cell.isConnected);if(!canvas){restore();return;}
      canvas.style.cssText="position:absolute!important;left:50%!important;top:50%!important;width:86%!important;height:86%!important;max-width:86%!important;max-height:86%!important;aspect-ratio:1/1!important;object-fit:contain!important;display:block!important;opacity:0!important;transition:opacity 90ms linear!important;transform:translate(-50%,-50%)!important;";
      const startAnimation=()=>{
       if(restored||cell._helmetAnimation!==handle)return;
@@ -763,11 +772,10 @@ async function animateWinningRoadApeCells(grid,winningLines){
     cell._roadApeAnimation=handle;
     cell._roadApeDestroy=destroyPlayer;
     if(!handle)throw new Error("Road Ape TGS player instance was not created");
-    handle.on("load",()=>{
+    handle.on("load",async()=>{
      if(restored||cell._roadApeAnimation!==handle||started)return;
      started=true;
-     const canvas=layer.querySelector("canvas");
-     if(!canvas){restore();return;}
+     const canvas=await waitForTgsCanvas(layer,()=>!restored&&cell.isConnected);if(!canvas){restore();return;}
      canvas.style.cssText="position:absolute!important;left:50%!important;top:50%!important;width:86%!important;height:86%!important;max-width:86%!important;max-height:86%!important;aspect-ratio:1/1!important;object-fit:contain!important;display:block!important;opacity:0!important;transition:opacity 90ms linear!important;transform:translate(-50%,-50%)!important;";
      const startAnimation=()=>{
       if(restored||cell._roadApeAnimation!==handle)return;
@@ -839,11 +847,10 @@ async function animateWinningFrogwaveCells(grid,winningLines){
     cell._frogwaveAnimation=handle;
     cell._frogwaveDestroy=destroyPlayer;
     if(!handle)throw new Error("Frogwave TGS player instance was not created");
-    handle.on("load",()=>{
+    handle.on("load",async()=>{
      if(restored||cell._frogwaveAnimation!==handle||started)return;
      started=true;
-     const canvas=layer.querySelector("canvas");
-     if(!canvas){restore();return;}
+     const canvas=await waitForTgsCanvas(layer,()=>!restored&&cell.isConnected);if(!canvas){restore();return;}
      canvas.style.cssText="position:absolute!important;left:50%!important;top:50%!important;width:86%!important;height:86%!important;max-width:86%!important;max-height:86%!important;aspect-ratio:1/1!important;object-fit:contain!important;display:block!important;opacity:0!important;transition:opacity 90ms linear!important;transform:translate(-50%,-50%)!important;";
      const startAnimation=()=>{
       if(restored||cell._frogwaveAnimation!==handle)return;
@@ -915,11 +922,10 @@ async function animateWinningMalibuCells(grid,winningLines){
     cell._malibuAnimation=handle;
     cell._malibuDestroy=destroyPlayer;
     if(!handle)throw new Error("Malibu TGS player instance was not created");
-    handle.on("load",()=>{
+    handle.on("load",async()=>{
      if(restored||cell._malibuAnimation!==handle||started)return;
      started=true;
-     const canvas=layer.querySelector("canvas");
-     if(!canvas){restore();return;}
+     const canvas=await waitForTgsCanvas(layer,()=>!restored&&cell.isConnected);if(!canvas){restore();return;}
      canvas.style.cssText="position:absolute!important;left:50%!important;top:50%!important;width:86%!important;height:86%!important;max-width:86%!important;max-height:86%!important;aspect-ratio:1/1!important;object-fit:contain!important;display:block!important;opacity:0!important;transition:opacity 90ms linear!important;transform:translate(-50%,-50%)!important;";
      const startAnimation=()=>{
       if(restored||cell._malibuAnimation!==handle)return;
@@ -991,11 +997,10 @@ async function animateWinningEarlyAdopterCells(grid,winningLines){
     cell._earlyAdopterAnimation=handle;
     cell._earlyAdopterDestroy=destroyPlayer;
     if(!handle)throw new Error("Early Adopter TGS player instance was not created");
-    handle.on("load",()=>{
+    handle.on("load",async()=>{
      if(restored||cell._earlyAdopterAnimation!==handle||started)return;
      started=true;
-     const canvas=layer.querySelector("canvas");
-     if(!canvas){restore();return;}
+     const canvas=await waitForTgsCanvas(layer,()=>!restored&&cell.isConnected);if(!canvas){restore();return;}
      canvas.style.cssText="position:absolute!important;left:50%!important;top:50%!important;width:86%!important;height:86%!important;max-width:86%!important;max-height:86%!important;aspect-ratio:1/1!important;object-fit:contain!important;display:block!important;opacity:0!important;transition:opacity 90ms linear!important;transform:translate(-50%,-50%)!important;";
      const startAnimation=()=>{
       if(restored||cell._earlyAdopterAnimation!==handle)return;
@@ -1067,11 +1072,10 @@ async function animateWinningSnoopClubDawgCells(grid,winningLines){
     cell._snoopClubDawgAnimation=handle;
     cell._snoopClubDawgDestroy=destroyPlayer;
     if(!handle)throw new Error("Snoop Club Dawg TGS player instance was not created");
-    handle.on("load",()=>{
+    handle.on("load",async()=>{
      if(restored||cell._snoopClubDawgAnimation!==handle||started)return;
      started=true;
-     const canvas=layer.querySelector("canvas");
-     if(!canvas){restore();return;}
+     const canvas=await waitForTgsCanvas(layer,()=>!restored&&cell.isConnected);if(!canvas){restore();return;}
      canvas.style.cssText="position:absolute!important;left:50%!important;top:50%!important;width:86%!important;height:86%!important;max-width:86%!important;max-height:86%!important;aspect-ratio:1/1!important;object-fit:contain!important;display:block!important;opacity:0!important;transition:opacity 90ms linear!important;transform:translate(-50%,-50%)!important;";
      const startAnimation=()=>{
       if(restored||cell._snoopClubDawgAnimation!==handle)return;
