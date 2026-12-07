@@ -315,7 +315,7 @@ function startReels(){
      {transform:"translate3d(0,0,0)"},
      {transform:"translate3d(0,-50%,0)"}
     ],
-    {duration:420,easing:"cubic-bezier(.25,.02,.8,.876)",fill:"forwards"}
+    {duration:640,easing:"cubic-bezier(.25,.02,.8,.6)",fill:"forwards"}
    );
    strip._spinAnimation=ramp;
    ramp.onfinish=()=>{
